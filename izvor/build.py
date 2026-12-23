@@ -2,7 +2,7 @@
 import re,hashlib
 page=open('src.html').read()
 pwa='''<link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="ikonica-180.png"><link rel="icon" href="ikonica-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Zecistt klijenti">
 <meta name="theme-color" content="#ffffff">'''
