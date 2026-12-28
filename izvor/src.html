@@ -48,6 +48,8 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stro
 .pad::placeholder{color:var(--pale);opacity:.8}
 .bd .d{background:color-mix(in oklab,var(--mid) 75%,transparent);margin:0 -8px;padding:0 8px;border-radius:9px}
 .bd i{font-style:normal;background:var(--hot);border-radius:6px;box-shadow:0 0 0 2px var(--hot)}
+.jmp{flex:none;height:0;position:relative;z-index:1;display:flex;flex-direction:column;align-items:flex-end;gap:7px;padding-right:10px}.jmp:empty,.kb .jmp{display:none}
+.jmp button{flex:none;min-height:40px;padding:0 15px;border-radius:20px;background:#fff;font-size:16px;font-weight:700;box-shadow:0 1px 5px #25232d40}.jmp button:first-child{margin-top:9px}.jmp [aria-pressed=true]{background:var(--btn);color:#fff}
 .stt{position:absolute;right:12px;bottom:10px;font-size:13px;padding:3px 11px;border-radius:12px;background:#25232de0;color:#fff;pointer-events:none}.stt:empty{display:none}
 .hit{position:absolute;inset:0;background:var(--deep);display:flex;flex-direction:column;z-index:2}
 .hit form{display:flex;gap:8px;padding:9px 10px;background:var(--mid)}
@@ -139,7 +141,7 @@ code{background:var(--up2);border-radius:6px;padding:1px 6px;font:600 15px ui-mo
  <div class="slots" id="slots"></div>
  <div id="fw" hidden><input id="find" type="search" placeholder="Nađi klijenta" aria-label="Nađi klijenta" autocomplete="off"></div>
  <div id="list"></div>
- <div class="ft"><button class="main" data-a="file"></button><div class="row"><button data-a="paste">Nalepi</button><button data-a="new">Novi</button><button data-a="back">Kopija</button></div></div></dialog>
+ <div class="ft"><button class="main" data-a="file"></button><div class="row"><button data-a="paste">Nalepi</button><button data-a="new">Novi</button><button data-a="back">Backup</button></div></div></dialog>
 
 <dialog class="sheet" id="dimp" aria-labelledby="h1i"><div class="dh"><h2 id="h1i">Uvoz iz Notesa</h2><button class="x" data-x aria-label="Zatvori"></button></div><div class="db">
  <p id="imsg"></p>
@@ -299,10 +301,11 @@ const DISC=`<svg class="disc" viewBox="0 0 300 300" aria-hidden="true"><circle c
 const P=[];
 function makePane(){
  const n=P.length,el=document.createElement('section');
- el.innerHTML=`<div class="hd"><button class="who"><b></b><small></small></button><button class="day" aria-label="Danas: upiši današnji datum"><span>Danas</span>${I.cal}</button><button class="fi" aria-label="Nađi vežbu">${I.find}</button><button class="mo" aria-label="Podešavanja klijenta">${I.more}</button></div><div class="tabs" role="group" aria-label="Treninzi"></div><div class="sc"><div class="bd" aria-hidden="true"></div><textarea class="pad" id="pad${n}" autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="false" placeholder="Upiši vežbe, težine i ponavljanja"></textarea></div><span class="stt" role="status"></span><div class="hit" hidden><form><input type="search" id="ex${n}" placeholder="Vežba, npr. čučanj" aria-label="Nađi vežbu u belešci" autocomplete="off"><button type="button" class="hx">Zatvori</button></form><div class="r"></div></div><div class="none"></div>`;
- const q=s=>el.querySelector(s),p={n,el,id:undefined,ta:q('.pad'),bd:q('.bd'),sc:q('.sc'),st:q('.stt'),nm:q('.who b'),sub:q('.who small'),hit:q('.hit'),ex:q('.hit input'),res:q('.r'),none:q('.none'),hd:q('.hd'),tabs:q('.tabs')};
+ el.innerHTML=`<div class="hd"><button class="who"><b></b><small></small></button><button class="day" aria-label="Danas: upiši današnji datum"><span>Danas</span>${I.cal}</button><button class="fi" aria-label="Nađi vežbu">${I.find}</button><button class="mo" aria-label="Podešavanja klijenta">${I.more}</button></div><div class="tabs" role="group" aria-label="Treninzi"></div><div class="jmp" role="group" aria-label="Skoči na"></div><div class="sc"><div class="bd" aria-hidden="true"></div><textarea class="pad" id="pad${n}" autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="false" placeholder="Upiši vežbe, težine i ponavljanja"></textarea></div><span class="stt" role="status"></span><div class="hit" hidden><form><input type="search" id="ex${n}" placeholder="Vežba, npr. čučanj" aria-label="Nađi vežbu u belešci" autocomplete="off"><button type="button" class="hx">Zatvori</button></form><div class="r"></div></div><div class="none"></div>`;
+ const q=s=>el.querySelector(s),p={n,el,id:undefined,ta:q('.pad'),bd:q('.bd'),sc:q('.sc'),st:q('.stt'),nm:q('.who b'),sub:q('.who small'),hit:q('.hit'),ex:q('.hit input'),res:q('.r'),none:q('.none'),hd:q('.hd'),tabs:q('.tabs'),jmp:q('.jmp'),J:[]};
  p.ta.oninput=()=>{write(p);ink(p);reveal(p)};
- p.sc.onscroll=()=>{const k='y:'+p.id+'|'+p.part,y=p.sc.scrollTop;if(p.id&&p.sc.clientHeight){clearTimeout(p.t);p.t=setTimeout(()=>LS.set(k,y),250)}};
+ p.jmp.onclick=e=>{const b=e.target.closest('button');if(b)jump(p,p.J[+b.dataset.j])};
+ p.sc.onscroll=()=>{here(p);const k='y:'+p.id+'|'+p.part,y=p.sc.scrollTop;if(p.id&&p.sc.clientHeight){clearTimeout(p.t);p.t=setTimeout(()=>LS.set(k,y),250)}};
  q('.who').onclick=()=>drawer(n); q('.mo').onclick=()=>settings(p.id); q('.day').onclick=()=>today(p);
  q('.fi').onclick=()=>{p.hit.hidden=false;hits(p);p.ex.focus();p.ex.select()}; q('.hx').onclick=()=>p.hit.hidden=true;
  q('.hit form').onsubmit=e=>{e.preventDefault();p.ex.blur()}; p.ex.oninput=()=>hits(p); p.hit.onkeydown=e=>{if(e.key==='Escape')p.hit.hidden=true};
@@ -311,7 +314,32 @@ function makePane(){
  P.push(p);return el;
 }
 // Podloga ispod teksta: traka iza datuma i oznaka iza kilaže.
-function ink(p){p.bd.innerHTML=p.ta.value.split('\n').map(l=>`<div${day(l)?' class="d"':''}>${l?esc(l).replace(/\d+(?:[.,]\d+)?\s?(?:kg|kila|kile)(?![a-zčćšđž])/gi,'<i>$&</i>'):'<br>'}</div>`).join('')}
+function ink(p){p.bd.innerHTML=p.ta.value.split('\n').map(l=>`<div${day(l)?' class="d"':''}>${l?esc(l).replace(/\d+(?:[.,]\d+)?\s?(?:kg|kila|kile)(?![a-zčćšđž])/gi,'<i>$&</i>'):'<br>'}</div>`).join('');jumps(p)}
+// Dugmad u desnom uglu: skok na mišićnu grupu. Red koji je samo naziv grupe ima prednost, inače se traži prva vežba za nju.
+const JUMP=[
+ [/\bpush\b/,['Grudi',/^\W*(vezbe )?(za )?(grudi|chest)\W*$/,/grudi|chest|bench|benc|sklek|push ?-?up|pe[ck] ?-?de[ck]|razvlac|\bfly|propadanj|\bdips?\b/],['Biceps',/^\W*(vezbe )?(za )?biceps?\W*$/,/bicep|curl|pregib|hammer|cekic|scott?\b|preacher/]],
+ [/\bpull\b/,['Leđa',/^\W*(vezbe )?(za )?(ledj?a|back)\W*$/,/ledj|\blat\b|\brows?\b|rowing|veslanj|zgib|pull ?-?(up|down|over)|chin ?-?up|deadlift|mrtvo/],['Triceps',/^\W*(vezbe )?(za )?triceps?\W*$/,/tricep|push ?-?down|skull|francusk|kick ?-?back|propadanj|\bdips?\b/]],
+ [/\b(legs?|nog[eau])\b/,['Noge',/^\W*(vezbe )?(za )?(noge|legs?)\W*$/,/cuc|squat|\bleg\b|loza|\bhip|iskorak|lunge|\brdl\b|mrtvo|abdu|add?uc|bugar|calf|listov|kvadri|hack/],['Ramena',/^\W*(vezbe )?(za )?(ramena?|shoulders?)\W*$/,/\bramen|\brame\b|shoulder|\bohp\b|overhead press|military|vojnick|letenj|lateral raise|front raise|arnold|face ?pull|(od|pred)rucenj|rear delt|upright/,1]]];
+function spots(name,text){
+ if(!text.trim())return[];
+ const L=text.split('\n'),f=L.map(l=>day(l)||/^\W*\d/.test(l)?'':fold(l).trim()),k=JUMP.find(x=>x[0].test(fold(name)));
+ if(!k){const H=[];L.forEach((l,i)=>{const h=f[i]&&title(l);if(h&&!H.some(x=>x.n===h.n))H.push({n:h.n,i})});
+  if(H.length&&L.slice(0,H[0].i).some(l=>l.trim()))H.unshift({n:'Početak',i:0});return H.length>1?H.slice(0,4):[]}
+ // Ako beleška ima datume, gleda se najnoviji trening u kom te vežbe postoje.
+ const D=L.map((l,i)=>day(l)?i:-1).filter(i=>i>=0),b=D[0]===0?D:[0,...D],S=b.map((a,i)=>[a,b[i+1]??L.length]);if(!newestFirst(text))S.reverse();
+ const find=r=>{for(const [a,z] of S)for(const x of r)for(let i=a;i<z;i++)if(f[i]&&x.test(f[i]))return i;return -1};
+ return k.slice(1).map(([n,h,w,opt],j)=>{const i=find([h,w]);return{n,i:i<0&&!j?S[0][0]:i,opt}}).filter(x=>x.i>=0||!x.opt);
+}
+const lineY=(p,i)=>{const e=p.bd.children[i];return e?Math.max(0,e.offsetTop-p.sc.offsetTop-8):0};
+function jumps(p){
+ p.J=p.id&&C.has(p.id)?spots(p.part||C.get(p.id).name,p.ta.value):[];
+ const h=p.J.map((x,j)=>`<button type="button" data-j="${j}" aria-pressed="false">${esc(x.n)}</button>`).join('');if(p.jh!==h){p.jh=h;p.jmp.innerHTML=h}here(p)}
+function here(p){if(!p.J.length)return;const y=p.sc.scrollTop,m=p.sc.scrollHeight-p.sc.clientHeight;let c=-1,v=-1;
+ if(m>10)p.J.forEach((x,j)=>{if(x.i<0)return;const t=lineY(p,x.i);if((t<=y+30||y>=m-3)&&t>v){v=t;c=j}});
+ [...p.jmp.children].forEach((b,j)=>b.setAttribute('aria-pressed',j===c))}
+function jump(p,x){if(!x)return;if(x.i<0)return toast(`Ne vidim gde počinje ${x.n.toLowerCase()}. Upiši red „${x.n}“ iznad tih vežbi.`);
+ p.sc.scrollTo({top:lineY(p,x.i),behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+ p.bd.children[x.i]?.animate([{background:'#ffffffb0'},{background:'#ffffff00'}],{duration:1600})}
 const caretLine=p=>p.ta.value.slice(0,p.ta.selectionStart).split('\n').length-1;
 function reveal(p,mid){const e=p.bd.children[caretLine(p)];if(!e)return;const y=e.offsetTop-p.sc.offsetTop,h=e.offsetHeight,H=p.sc.clientHeight;
  if(mid)p.sc.scrollTop=y-H*.45;else if(y+h+14>p.sc.scrollTop+H)p.sc.scrollTop=y+h+14-H;else if(y<p.sc.scrollTop)p.sc.scrollTop=y-8}
@@ -321,7 +349,7 @@ function show(p){
  const id=has(p.n)?sel[p.n]:null,c=id&&C.get(id);
  let k=c?hue(c):'';if(!c){const used=[0,1,2].filter(has).map(i=>hue(C.get(sel[i])));k=['k0','k1','k2','k3'].filter(x=>!used.includes(x))[used.length?0:p.n]}
  p.el.className='pane k p'+p.n+' '+k;
- for(const e of[p.hd,p.tabs,p.sc,p.st])e.hidden=!c; p.none.hidden=!!c;
+ for(const e of[p.hd,p.tabs,p.jmp,p.sc,p.st])e.hidden=!c; p.none.hidden=!!c;
  if(!c){p.id=null;p.hit.hidden=true;const e=isReady&&!C.size;
   p.none.innerHTML=DISC+(!isReady?'<h2>Učitavam…</h2>':e&&!p.n?`<h2>Prvi klijent</h2><p>Uvezi belešku iz Notesa.</p><div class="row"><button data-a="file">Uvezi iz Notesa</button><button data-a="paste">Nalepi</button></div>`
    :e?`<h2>Drugi klijent</h2><p>Kad uvezeš dvoje, oboje su ti na ekranu.</p><div class="row"><button data-a="new">Dodaj bez uvoza</button></div>`:`<h2>${['Prvi','Drugi','Treći'][p.n]} klijent</h2><p>Izaberi ga sa liste.</p><div class="row"><button data-a="list${p.n}">Otvori listu</button></div>`);return}
@@ -474,7 +502,7 @@ $('doimp').onclick=()=>{
 $('fnew').onsubmit=e=>{e.preventDefault();const n=$('newname').value.trim();if(!n)return;if(known(n)){toast(n+' već postoji na listi.');return}const id=create(n,''),i=has(0)?has(1)?-1:1:0;if(i>=0){sel[i]=id;keepSel()}$('dnew').close();refresh();toast(n+' je na listi.')};
 async function backup(){
  if(!C.size)return toast('Još nema beleški.');const t=sorted().map(([,c])=>'@@ '+c.name+'\n'+c.text.trim()).join('\n\n');
- if(solo&&navigator.canShare){const n=new Date(),f=new File([t],`Klijenti ${n.getDate()}.${n.getMonth()+1}.${n.getFullYear()}.txt`,{type:'text/plain'});if(navigator.canShare({files:[f]}))try{return await navigator.share({files:[f]})}catch(e){if(e.name==='AbortError')return}}
+ if(solo&&navigator.canShare){const n=new Date(),f=new File([t],`Backup klijenti ${n.getDate()}.${n.getMonth()+1}.${n.getFullYear()}.txt`,{type:'text/plain'});if(navigator.canShare({files:[f]}))try{await navigator.share({files:[f]});return toast('Backup je napravljen.')}catch(e){if(e.name==='AbortError')return}}
  copy(t,'Sve beleške su kopirane. Nalepi ih u novu belešku u Notesu.');
 }
 document.addEventListener('click',e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(!a)return;if(!isReady)return toast('Još učitavam, sačekaj trenutak.');
