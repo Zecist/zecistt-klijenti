@@ -1,4 +1,4 @@
-// verzija-8
+// verzija-9
 import { CORE, BONUS, R, ACH, today, num, mask, picked, score, levelAt, str, lastClosed, DUEL, RANKS, rankOf } from './game.js';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -13,7 +13,7 @@ const INKS = { y: '#ffc73c', Y: '#ffe9a3', w: '#ffffff', b: '#8a5a3a', r: '#e539
 const icon = (n) => (GRID[n] ? '<svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">' + GRID[n].map((row, y) => [...row].map((ch, x) => (ch === '.' ? '' : '<path fill="' + INKS[ch] + '" d="M' + x + ' ' + y + 'h1v1h-1z"/>')).join('')).join('') + '</svg>' : '<img src="/art/' + n + '.png" alt="">');
 
 /* ---------- podaci ---------- */
-let code = '', S = null, V = null, Q = [], busy = false, tab = 'home', open = '';
+let code = '', S = null, V = null, Q = [], busy = false, tab = 'home', open = '', otv = '';
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem('duel-' + k)) ?? d; } catch { return d; } };
 const save = (k, v) => { try { localStorage.setItem('duel-' + k, JSON.stringify(v)); } catch { /* privatni režim */ } };
 let msgT, later = '', pause = 0;
@@ -104,6 +104,7 @@ function render() {
     $('.xp' + c).textContent = fmt(p.xp) + ' XP';
   });
   home(a, shut);
+  finale(closed);
   duelBox(closed);
   document.body.classList.toggle('shut', shut);
   const t = a.today, diff = t.own - b.today.own, left = CORE.length - t.ups;
@@ -153,12 +154,26 @@ function home(a, shut) {
       (on ? '<div class="seg" role="group" aria-label="' + name + '">' + (pick ? pick() : by(id).opts.map((o) => opt(by(id), o, a)).join('')) + '</div>' : '') + '</div>';
   }).join(''));
 }
+// Kraj duela preko celog ekrana. SCENE su pobednici za koje postoji slika lik-<igrač>-win.webp.
+const SCENE = [1];
+function finale(closed) {
+  const day = str(closed), now = day === S.day, d = !V.wait && V.weeks.flatMap((w) => w.days).find((x) => x.day === day && x.live), w = d && d.win;
+  const on = SCENE.includes(w) && load('kraj', '') < day && (now || otv === day);
+  $('#t-home').classList.toggle('kraj', on); $('#fin').hidden = !on;
+  if (!on) return;
+  const long = (n) => (n.length > 7 ? ' class="long"' : ''), N = S.players[w - 1].name;
+  const card = (q, i) => '<p class="kar' + (i ? ' d' : '') + (w === q.id ? ' ok' : '') + '"><img src="/art/lik-' + q.id + '-p.webp" alt="" width="80" height="78"><span><b' + long(q.name) + '>' + esc(q.name) + '</b><small>' + d.own[i] + ' XP</small></span>' + (w === q.id ? '<img class="kr" src="/art/kruna.png" alt="">' : '') + '</p>';
+  html($('#fin'), '<div class="scena"><img src="/art/lik-' + w + '-win.webp" alt="Duel završen" width="1024" height="912"><button data-tab="set" aria-label="Podešavanja"></button><button data-tab="set" aria-label="Obaveštenja"></button><div class="tabla w' + w + '">Pobednik:<b' + long(N) + '>' + esc(N) + '</b></div></div>' +
+    '<div class="duo">' + card(S.players[0], 0) + '<b class="rez">' + (w === 1 ? '1 - 0' : '0 - 1') + '</b>' + card(S.players[1], 1) + '</div>' +
+    '<section class="frame"><div class="nag"><img src="/art/lovor.png" alt=""><b>+' + R.WIN + ' XP</b><img src="/art/lovor.png" alt=""></div><small>Ukupno u duelima ' + V.players.map((p) => p.dayWins).join(' : ') + '</small><div class="dva"><button class="btn" data-tab="rank">Detalji duela</button><button class="btn gold" data-kraj="' + day + '">Novi dan' + (now ? ' (00:00)' : '') + '</button></div></section>');
+}
 // Duel za poslednji zaključen dan. Rezultat se vidi tek kad se klikne.
 function duelBox(closed) {
   const day = str(closed), d = V.weeks.flatMap((w) => w.days).find((x) => x.day === day && x.live), now = day === S.day, wait = V.wait;
   const N = S.players.map((p) => esc(p.name)), res = d && (d.win ? N[d.win - 1] + ' ' + (d.win === 1 ? '1 : 0' : '0 : 1') : 'Nerešeno'), T = V.players.map((p) => p.today.own), W = V.players.map((p) => p.dayWins), total = 'Ukupno u duelima ' + W.join(' : ');
   const box = (h, b, s) => '<img src="/art/zastave.png" alt="" width="250" height="166"><span><h2>' + h + '</h2><b>' + b + '</b><small>' + s + '</small></span>';
   html($('#duel'), wait ? '<button class="duel" data-k="go" data-fight="' + day + '">' + box('Duel', '<i>Otključan!</i>', (now ? 'Klikni i vidi ko je danas pobedio.' : 'Sinoćni duel te čeka. Klikni i vidi ko je pobedio.')) + '</button>'
+    : now && d && SCENE.includes(d.win) ? '<button class="duel re" data-k="go" data-fight="' + day + '">' + box('Pobednik', '<i>' + res + '</i>', total + '<br>Pogledaj ponovo') + '</button>'
     : '<div class="duel">' + (now && d ? box(d.win ? 'Pobednik' : 'Duel', '<i>' + res + '</i>', 'XP dana ' + d.own.join(' : ') + '. Pobedniku +' + R.WIN + ' XP.<br>' + total)
       : now ? box('Duel', 'Danas bez duela', 'Kreće kad obojica nešto upišete.')
         : box('Duel', 'Otključava se u <i>' + DUEL + '</i>', T[0] + T[1] || !d ? (T[0] + T[1] ? 'Danas: ' + N[0] + ' ' + T[0] + ', ' + N[1] + ' ' + T[1] + ' XP' : 'Poređenje XP dana i proglašenje pobednika.') : 'Sinoć: ' + res) + (W[0] + W[1] ? '<br>' + total : '')) + '</div>');
@@ -222,7 +237,7 @@ $('#rows').onclick = $('#t-all').onclick = (e) => {
   if (gain > 0) say(is.chest && !was.chest ? '+' + gain + ' XP. Mišići 5/5, kovčeg je otvoren!' : '+' + gain + ' XP' + (is.ups > was.ups ? '. Mišići ' + is.ups + '/5' : '') + (navigator.onLine ? '' : '. Šalje se čim bude interneta.') + (lv ? (is.chest && !was.chest ? '' : '.') + lv : ''));
   flush();
 };
-$('#duel').onclick = (e) => { const b = e.target.closest('[data-fight]'); if (b) { save('fajt', b.dataset.fight); pause = 1800; render(); pause = 0; } };
+$('#duel').onclick = (e) => { const b = e.target.closest('[data-fight]'); if (b) { otv = b.dataset.fight; save('fajt', otv); save('kraj', ''); pause = 4000; render(); pause = 0; if (!$('#fin').hidden) scrollTo(0, 0); } };
 $('#seal').onclick = () => {
   const me = S.players[S.me - 1], foe = esc(V.foe.name), im = '<img src="/art/pecat.png" alt="">';
   if (me.dark) dlg(im + '<h2>Dark Side</h2><p>Ovo ti je ' + (num(S.day) - num(me.dark) + 1) + '. dan na mračnoj strani.</p><button class="btn gold" data-dark="0">Vrati se na svetlu stranu</button><button class="btn" data-x>Ostajem ovde</button>', true);
@@ -232,6 +247,7 @@ $('#dlg').onclick = (e) => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.dark) { b.disabled = true; api('dark', { on: b.dataset.dark === '1' }).then((s) => { take(s); say(s.players[s.me - 1].dark ? 'Dobro došao na Dark Side.' : 'Nazad na svetloj strani.'); }, (x) => say(x.message)).finally(() => $('#dlg').close()); } else $('#dlg').close();
 };
+$('#fin').onclick = (e) => { const b = e.target.closest('[data-kraj]'); if (b) { save('kraj', b.dataset.kraj); render(); scrollTo(0, 0); } };
 $('#champ').onclick = (e) => { const b = e.target.closest('button'); if (b) { save('sampion', b.dataset.champ); render(); } };
 $('#t-set').onclick = (e) => { if (e.target.id === 'out') { Object.keys(localStorage).filter((k) => k.startsWith('duel-')).forEach((k) => localStorage.removeItem(k)); location.replace('/'); } };
 $('#t-prof').onsubmit = (e) => { e.preventDefault(); api('name', { name: $('#name').value }).then((s) => { take(s); say('Sačuvano.'); }, (x) => say(x.message)); };

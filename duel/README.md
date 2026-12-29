@@ -11,4 +11,6 @@ Igra za dvojicu. Mišići rastu 5 puta dnevno (san, doručak, ručak, večera, t
 - Stara animirana borba je u istoriji, u prvom commitu ovog foldera.
 - Pre svake objave pokreni `./verzija.sh`: telefoni primaju novu verziju samo kad isti broj stoji u svim fajlovima.
 
+Kraj duela je scena `lik-<pobednik>-win.webp`, a `SCENE` u `app.js` kaže za kog pobednika postoji. `lik-<igrač>-p.webp` je portret.
+
 Pečat na početnoj uključuje Dark Side (`players.dark` je datum prelaska). Menja samo sliku, `lik-<igrač>-<broj>-d.webp`.
