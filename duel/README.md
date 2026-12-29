@@ -3,8 +3,9 @@
 Igra za dvojicu. Mišići rastu 5 puta dnevno (san, doručak, ručak, večera, trening), ostalo je bonus XP, a svake nedelje se igra duel.
 
 - `public/game.js` su sva pravila: stavke, XP, nivoi, niz, nedeljni duel, dostignuća. Koriste ih i server i telefoni.
-- `public/hero.js` crta oba lika, `public/scene.js` pozadinu, `public/app.js` je ekran.
+- `public/app.js` je ekran. Likovi su statične slike `public/art/lik-<igrač>-<broj>.webp`, a `SLIKE` u `app.js` kaže koliko ih ima po igraču.
+- U 23h (Beograd) dan se zaključuje, otključava se FIGHT i stiže notifikacija (raspored u `wrangler.jsonc`).
 - `src/worker.js` je server, `src/push.js` šalje notifikacije. Baza je u `schema.sql`.
 - Radi na Cloudflare Workers i D1, u besplatnom paketu. Adresa: https://kum-duel.zecistt.workers.dev
 - Kodovi igrača su u bazi samo kao SHA-256, a ključ za notifikacije je tajna `VAPID_JWK`. Projekat je javan, pa ni kodovi, ni ključ, ni fotografije ne smeju ovde.
-- Prva verzija borbe (simulacija i animacija) je u istoriji, u prvom commitu ovog foldera.
+- Stara animirana borba je u istoriji, u prvom commitu ovog foldera.

@@ -1,7 +1,7 @@
-const C = 'duel-2';
-const CODE = ['/', '/style.css', '/app.js', '/game.js', '/hero.js', '/scene.js'];
+const C = 'duel-3';
+const CODE = ['/', '/style.css', '/app.js', '/game.js'];
 const ART = ['logo', 'vs', 'kovceg', 'kuca', 'rang', 'orden', 'zupcanik', 'trening', 'obrok', 'voda', 'koraci'].map((n) => '/art/' + n + '.png')
-  .concat('/art/pix-latin.woff2', '/art/pix-latin-ext.woff2', '/ikonica.png');
+  .concat('/art/lik-1-0.webp', '/art/lik-2-0.webp', '/art/pix-latin.woff2', '/art/pix-latin-ext.woff2', '/ikonica.png');
 addEventListener('install', (e) => e.waitUntil(caches.open(C).then((c) => c.addAll([...CODE, ...ART])).then(() => skipWaiting())));
 addEventListener('activate', (e) => e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((x) => x !== C).map((x) => caches.delete(x)))).then(() => clients.claim())));
 addEventListener('fetch', (e) => {

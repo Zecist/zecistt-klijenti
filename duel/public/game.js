@@ -2,13 +2,13 @@
 // XP se uvek računa iz upisanog po danima. Promena pravila zato važi i unazad, jednako za oba igrača.
 
 // "bit" je stalno mesto u bazi: postojećem ga ne menjaj, novom daj sledeći slobodan.
-// up: mišići rastu za jedan stepen. lift: koliko tačno porastu (1 je ceo stepen).
+// up: mišići rastu za jedan stepen.
 export const CORE = [
-  { id: 'san', name: 'San prošle noći', icon: 'san', opts: [{ bit: 0, label: '<6h', xp: 0, lift: 0 }, { bit: 1, label: '6h', xp: 10, lift: 0.4 }, { bit: 2, label: '7h', xp: 20, lift: 0.8, up: 1 }, { bit: 3, label: '8h+', xp: 25, lift: 1, up: 1 }] },
-  { id: 'dorucak', name: 'Doručak', icon: 'obrok', opts: [{ bit: 4, xp: 15, lift: 1, up: 1 }] },
-  { id: 'rucak', name: 'Ručak', icon: 'obrok', opts: [{ bit: 5, xp: 15, lift: 1, up: 1 }] },
-  { id: 'vecera', name: 'Večera', icon: 'obrok', opts: [{ bit: 6, xp: 15, lift: 1, up: 1 }] },
-  { id: 'trening', name: 'Trening', icon: 'trening', opts: [{ bit: 7, label: 'Trening', xp: 40, lift: 1, up: 1 }, { bit: 8, label: 'Dan odmora', xp: 20, lift: 1, up: 1, rest: 1 }] },
+  { id: 'san', name: 'San prošle noći', icon: 'san', opts: [{ bit: 0, label: '<6h', xp: 0 }, { bit: 1, label: '6h', xp: 10 }, { bit: 2, label: '7h', xp: 20, up: 1 }, { bit: 3, label: '8h+', xp: 25, up: 1 }] },
+  { id: 'dorucak', name: 'Doručak', icon: 'obrok', opts: [{ bit: 4, xp: 15, up: 1 }] },
+  { id: 'rucak', name: 'Ručak', icon: 'obrok', opts: [{ bit: 5, xp: 15, up: 1 }] },
+  { id: 'vecera', name: 'Večera', icon: 'obrok', opts: [{ bit: 6, xp: 15, up: 1 }] },
+  { id: 'trening', name: 'Trening', icon: 'trening', opts: [{ bit: 7, label: 'Trening', xp: 40, up: 1 }, { bit: 8, label: 'Dan odmora', xp: 20, up: 1, rest: 1 }] },
 ];
 export const BONUS = [
   { id: 'voda', name: 'Voda', icon: 'voda', opts: [{ bit: 9, label: '1L', xp: 5 }, { bit: 10, label: '2L', xp: 10 }, { bit: 11, label: '3L', xp: 15 }] },
@@ -51,20 +51,23 @@ export const str = (n) => new Date(n * 864e5).toISOString().slice(0, 10);
 export const monday = (n) => n - ((n + 3) % 7);
 export const today = (now = Date.now()) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Belgrade', year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
 
+// U 23h se dan zaključuje i otključava se fajt. Vraća broj poslednjeg zaključenog dana.
+export const FIGHT_HOUR = 23;
+export const hour = (now = Date.now()) => +new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Belgrade', hour: '2-digit', hourCycle: 'h23' }).format(now);
+export const lastClosed = (now = Date.now()) => num(today(now)) - (hour(now) >= FIGHT_HOUR ? 0 : 1);
+
 // Nivo L počinje na 12 * L * (L - 1) XP.
 export const level = (xp) => Math.floor((1 + Math.sqrt(1 + xp / 3)) / 2);
 export const levelAt = (l) => 12 * l * (l - 1);
-// Izgled tela 0..1: ukupan XP daje do trećine, ostalo se zaradi istog dana i sutra kreće ispočetka.
-export const muscle = (xp, lift) => 0.32 * (1 - Math.exp(-xp / 7000)) + 0.68 * (lift / 5);
 
 // Izabrana opcija jedne stavke: važi najviši upisani bit.
 export const picked = (item, done) => item.opts.findLast((o) => done & (1 << o.bit));
 export function dayBase(done, restOk = true) {
-  const d = { base: 0, lift: 0, ups: 0, rest: false, train: false };
+  const d = { base: 0, ups: 0, rest: false, train: false };
   for (const item of ITEMS) {
     const o = picked(item, done);
     if (!o || (o.rest && !restOk)) continue;
-    d.base += o.xp; d.lift += o.lift || 0; d.ups += o.up || 0;
+    d.base += o.xp; d.ups += o.up || 0;
     if (item.id === 'trening') d[o.rest ? 'rest' : 'train'] = true;
   }
   d.chest = d.ups === CORE.length ? R.CHEST : 0;
@@ -73,7 +76,7 @@ export function dayBase(done, restOk = true) {
 }
 
 // rows: [igrač, dan, upisano][]
-export function score(rows, day) {
+export function score(rows, day, closed = num(day) - 1) {
   const now = num(day), ids = [1, 2];
   const by = ids.map((id) => new Map(rows.filter((r) => r[0] === id && r[2]).map((r) => [num(r[1]), r[2]])));
   const firsts = by.map((m) => Math.min(...m.keys(), Infinity));
@@ -103,10 +106,10 @@ export function score(rows, day) {
   const start = Math.max(...firsts), weeks = [];
   if (start !== Infinity) {
     for (let mon = monday(start); mon <= now; mon += 7) {
-      const w = { mon: str(mon), done: mon + 6 < now, pts: [0, 0], xp: [0, 0], days: [], champ: 0 };
+      const w = { mon: str(mon), done: mon + 6 <= closed, pts: [0, 0], xp: [0, 0], days: [], champ: 0 };
       for (let n = mon; n < mon + 7; n++) {
         const own = P.map((p) => p.days.get(n)?.own || 0), live = n >= start && n <= now;
-        const win = n >= start && n < now && own[0] !== own[1] ? (own[0] > own[1] ? 1 : 2) : 0;
+        const win = n >= start && n <= closed && own[0] !== own[1] ? (own[0] > own[1] ? 1 : 2) : 0;
         if (win) { w.pts[win - 1]++; P[win - 1].dayWins++; }
         if (live) { w.xp[0] += own[0]; w.xp[1] += own[1]; }
         w.days.push({ day: str(n), own, win, live });
@@ -124,7 +127,6 @@ export function score(rows, day) {
     p.ach = ACH.map((a) => ({ id: a.id, have: Math.min(a.need, p[a.key]), ok: p[a.key] >= a.need }));
     p.xp += ACH.reduce((n, a, i) => n + (p.ach[i].ok ? a.xp : 0), 0);
     p.level = level(p.xp);
-    p.m = muscle(p.xp, p.today.lift);
   }
   return { players: P, weeks, week: weeks.at(-1) || null };
 }
