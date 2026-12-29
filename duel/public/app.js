@@ -1,4 +1,4 @@
-// verzija-11
+// verzija-12
 import { CORE, BONUS, R, ACH, today, num, mask, picked, score, levelAt, str, lastClosed, DUEL, RANKS, rankOf } from './game.js';
 
 const $ = (s, r = document) => r.querySelector(s);

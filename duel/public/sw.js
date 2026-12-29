@@ -1,5 +1,5 @@
 // Broj verzije stoji u svih pet fajlova iz CODE i ovde. Pri svakoj izmeni ga menja ../verzija.sh.
-const V = 'verzija-11', C = 'duel-' + V;
+const V = 'verzija-12', C = 'duel-' + V;
 const CODE = ['/', '/style.css', '/app.js', '/game.js'];
 const ART = ['logo', 'kovceg', 'kuca', 'rang', 'mac', 'orden', 'profil', 'trening', 'obrok', 'voda', 'san', 'koraci', 'ok', 'zastave', 'pecat', 'kruna', 'lovor'].map((n) => '/art/' + n + '.png')
   .concat(...['okvir', 'red', 'okvir-duel', 'okvir-nav', 'okvir-zel', 'lik-1-win', 'lik-2-win', 'lik-1-p', 'lik-2-p'].map((n) => '/art/' + n + '.webp'), '/art/bar-latin.woff2', '/art/bar-latin-ext.woff2', ...[1, 2].flatMap((p) => ['0', '1', '2', '3', '0-d', '1-d', '2-d', '3-d'].map((n) => '/art/lik-' + p + '-' + n + '.webp')), '/art/pix-latin.woff2', '/art/pix-latin-ext.woff2', '/ikonica.png');
