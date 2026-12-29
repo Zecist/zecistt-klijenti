@@ -9,3 +9,4 @@ Igra za dvojicu. Mišići rastu 5 puta dnevno (san, doručak, ručak, večera, t
 - Radi na Cloudflare Workers i D1, u besplatnom paketu. Adresa: https://kum-duel.zecistt.workers.dev
 - Kodovi igrača su u bazi samo kao SHA-256, a ključ za notifikacije je tajna `VAPID_JWK`. Projekat je javan, pa ni kodovi, ni ključ, ni fotografije ne smeju ovde.
 - Stara animirana borba je u istoriji, u prvom commitu ovog foldera.
+- Pre svake objave pokreni `./verzija.sh`: telefoni primaju novu verziju samo kad isti broj stoji u svim fajlovima.

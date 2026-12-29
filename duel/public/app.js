@@ -1,3 +1,4 @@
+// verzija-5
 import { CORE, BONUS, R, ACH, today, num, mask, picked, score, levelAt, str, lastClosed, DUEL } from './game.js';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -228,7 +229,12 @@ async function enter(c) {
 }
 $('#login').onsubmit = (e) => { e.preventDefault(); enter($('#code').value).catch((x) => say(x.message)); };
 
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+let reg = null;
+if ('serviceWorker' in navigator) {
+  const old = navigator.serviceWorker.controller;
+  navigator.serviceWorker.register('/sw.js').then((r) => { reg = r; }).catch(() => {});
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (old) location.reload(); }); // stigla je nova verzija
+}
 const link = new URLSearchParams(location.search).get('k'), had = load('kod', '');
 Q = load('red', []);
 if (link && link.toUpperCase().replace('-', '') !== had.replace('-', '')) enter(link).catch((x) => { code = link; gate(x.message); });
@@ -238,4 +244,4 @@ else if (had) {
   sync();
 } else gate();
 const tick = () => { if (!document.hidden && code) sync(); };
-setInterval(tick, 20000); document.addEventListener('visibilitychange', tick); addEventListener('online', tick);
+setInterval(tick, 20000); document.addEventListener('visibilitychange', () => { tick(); if (!document.hidden) reg?.update().catch(() => {}); }); addEventListener('online', tick);

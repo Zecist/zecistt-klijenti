@@ -1,3 +1,4 @@
+// verzija-5
 // Pravila igre. Isti fajl koriste server i oba telefona, pa svi računaju isto.
 // XP se uvek računa iz upisanog po danima. Promena pravila zato važi i unazad, jednako za oba igrača.
 

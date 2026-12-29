@@ -1,19 +1,25 @@
-const C = 'duel-4';
+// Broj verzije stoji u svih pet fajlova iz CODE i ovde. Pri svakoj izmeni ga menja ../verzija.sh.
+const V = 'verzija-5', C = 'duel-' + V;
 const CODE = ['/', '/style.css', '/app.js', '/game.js'];
 const ART = ['logo', 'kovceg', 'kuca', 'rang', 'mac', 'orden', 'profil', 'trening', 'obrok', 'voda', 'san', 'koraci', 'ok', 'zastave'].map((n) => '/art/' + n + '.png')
   .concat(...['okvir', 'red', 'okvir-duel', 'okvir-nav'].map((n) => '/art/' + n + '.webp'), '/art/bar-latin.woff2', '/art/bar-latin-ext.woff2', '/art/lik-1-0.webp', '/art/lik-2-0.webp', '/art/pix-latin.woff2', '/art/pix-latin-ext.woff2', '/ikonica.png');
-addEventListener('install', (e) => e.waitUntil(caches.open(C).then((c) => c.addAll([...CODE, ...ART])).then(() => skipWaiting())));
+// Nova verzija se prima samo cela. Ako je server još usred objave, ostaje stara i pokušava se ponovo.
+addEventListener('install', (e) => e.waitUntil((async () => {
+  const c = await caches.open(C), get = (p) => fetch(p, { cache: 'reload' }).then((r) => { if (!r.ok) throw new Error(p); return r; });
+  await Promise.all(CODE.map(async (p) => {
+    const r = await get(p);
+    if (!(await r.clone().text()).includes(V)) throw new Error('Druga verzija: ' + p);
+    await c.put(p, r);
+  }));
+  await Promise.all(ART.map(async (p) => c.put(p, await get(p))));
+  await skipWaiting();
+})()));
 addEventListener('activate', (e) => e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((x) => x !== C).map((x) => caches.delete(x)))).then(() => clients.claim())));
 addEventListener('fetch', (e) => {
   const u = new URL(e.request.url);
   if (e.request.method !== 'GET' || u.origin !== location.origin) return;
-  if (ART.includes(u.pathname)) { e.respondWith(caches.match(u.pathname).then((r) => r || fetch(e.request))); return; }
-  if (!CODE.includes(u.pathname)) return;
-  // Uvek najnovija verzija kad ima interneta, sačuvana kad nema ili kad je spor.
-  const net = fetch(e.request).then(async (r) => { if (r.ok) await (await caches.open(C)).put(u.pathname, r.clone()); return r; });
-  const slow = new Promise((ok) => setTimeout(ok, 1500)).then(() => caches.match(u.pathname));
-  e.respondWith(Promise.race([net.catch(() => caches.match(u.pathname)), slow]).then((r) => r || net));
-  e.waitUntil(net.catch(() => {}));
+  if (![...ART, ...CODE].includes(u.pathname)) return;
+  e.respondWith(caches.open(C).then((c) => c.match(u.pathname)).then((r) => r || fetch(e.request)));
 });
 addEventListener('push', (e) => {
   const d = e.data ? e.data.json() : { title: 'Kumašin Rivalry', body: '' };
