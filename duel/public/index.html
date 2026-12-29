@@ -2,93 +2,20 @@
 <html lang="sr-Latn">
 <head>
 <meta charset="utf-8">
-<title>Kum Duel</title>
+<title>Kumašin Rivalry</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/ikonica.png"><link rel="icon" href="/ikonica.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Kum Duel">
-<meta name="theme-color" content="#141a2e">
-<style>
-:root{color-scheme:light;--ink:#141a2e;--soft:#5a6178;--paper:#fff;--line:#dfe2ec;--gold:#ffd23f;--c1:#e03126;--c2:#1d4ed8;
---big:"Avenir Next Condensed","Roboto Condensed","Arial Narrow",sans-serif-condensed,sans-serif}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-[hidden]{display:none!important}
-html{background:var(--ink)}
-body{margin:0;min-height:100dvh;color:var(--ink);font:17px/1.4 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
-button,input{font:inherit;color:inherit}
-button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
-:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-.me{--c:var(--c1)}.foe{--c:var(--c2)}.flip .me{--c:var(--c2)}.flip .foe{--c:var(--c1)}
-#app{max-width:520px;margin:0 auto;min-height:100dvh;background:var(--paper);display:flex;flex-direction:column}
-#arena{position:relative;height:calc(336px + env(safe-area-inset-top));background:var(--ink);overflow:hidden;flex:none}
-#cv{width:100%;height:100%;display:block}
-.tag{position:absolute;top:calc(12px + env(safe-area-inset-top));color:#fff;width:44%}
-.tag.me{left:16px}.tag.foe{right:16px;text-align:right}
-.tag b{display:block;font:800 27px/1.05 var(--big);text-transform:uppercase;overflow-wrap:anywhere}
-.tag span{font-size:14px;line-height:1.3;display:block}
-.hp{display:none;height:16px;margin-top:7px;border:2px solid #fff;background:#141a2e99;overflow:hidden}
-.hp i{display:block;height:100%;background:var(--gold);transform-origin:left;transition:transform .25s}
-.foe .hp i{transform-origin:right}
-#gear{position:absolute;right:6px;bottom:6px;width:46px;height:46px;display:grid;place-items:center;color:var(--ink)}
-#gear svg{width:25px;height:25px}
-#end{display:none;position:absolute;left:20px;right:20px;bottom:calc(26px + env(safe-area-inset-bottom));color:var(--ink);text-align:center}
-#end h2{margin:0;font:900 46px/1 var(--big);text-transform:uppercase;text-wrap:balance}
-#end p{margin:6px 0 16px}
-.fight #arena{position:fixed;inset:0;height:auto;z-index:5;max-width:520px;margin:0 auto}
-.fight .tag span,.fight #gear{display:none}.fight .hp,.fight #end{display:block}
-.fight{overflow:hidden}
-.btn{display:block;width:100%;min-height:54px;padding:9px 18px;border-radius:10px;background:var(--ink);color:#fff;font-weight:700}
-.btn:active{transform:translateY(2px)}.btn:disabled{background:#e9ebf2;color:var(--soft)}
-.btn.go{background:var(--gold);color:var(--ink);font:900 27px/1.1 var(--big);text-transform:uppercase;padding:12px 18px}
-.btn.go small{display:block;font:500 15px/1.35 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;text-transform:none;margin-top:3px}
-.btn.go:disabled{background:#e9ebf2}
-.btn.alt{background:#e9ebf2;color:var(--ink)}
-main{padding:16px 16px calc(36px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:30px}
-h2{font:800 25px/1.1 var(--big);margin:0}
-.bar{display:flex;height:34px;margin:12px 0 4px;color:#fff;font:800 20px/34px var(--big);background:var(--line);gap:3px}
-.bar div{background:var(--c);min-width:46px;padding:0 10px;transition:flex-grow .4s;font-variant-numeric:tabular-nums}
-.bar .foe{text-align:right}
-#tasks{list-style:none;margin:0;padding:0}
-#tasks li+li{border-top:1px solid var(--line)}
-.t{display:flex;align-items:center;gap:13px;width:100%;min-height:58px;text-align:left}
-.t span{flex:1;font-weight:600}.t em{font-style:normal;color:var(--soft);font-variant-numeric:tabular-nums}
-.ck{flex:none;width:32px;height:32px;border:2.5px solid #9aa1b5;border-radius:8px;display:grid;place-items:center;color:#fff}
-.ck svg{width:20px;height:20px;opacity:0}
-.t[aria-pressed=true] .own,.ck.on{background:var(--c);border-color:var(--c)}.t[aria-pressed=true] .own svg,.ck.on svg{opacity:1}
-.ck.foe{width:24px;height:24px;border-radius:50%;border-width:2px}.ck.foe svg{width:14px;height:14px}
-.cols{display:flex;justify-content:space-between;font-size:14px;color:var(--soft);gap:12px}
-.note{margin:10px 0 0;color:var(--soft);font-size:15px}
-table{width:100%;border-collapse:collapse;margin-top:8px;font-variant-numeric:tabular-nums}
-td,th{padding:10px 0;border-top:1px solid var(--line);text-align:center;font-weight:500;width:28%}
-tr:first-child>*{border:0}
-td:first-child,th:first-child{text-align:left;width:auto;color:var(--soft)}
-thead th{font-weight:700;color:var(--c);overflow-wrap:anywhere}
-td.top{font-weight:800}
-#past button{display:flex;justify-content:space-between;width:100%;min-height:50px;align-items:center;border-top:1px solid var(--line)}
-#past button:first-child{border:0}#past b{color:var(--c)}
-#tip{background:#fff4c9;padding:14px 16px;border-radius:10px}#tip p{margin:0}#tip .btn{margin-top:12px}
-#msg{position:fixed;left:16px;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));max-width:488px;margin:0 auto;background:var(--ink);color:#fff;padding:13px 16px;border-radius:10px;z-index:9}
-#gate{min-height:100dvh;padding:calc(48px + env(safe-area-inset-top)) 24px 40px;max-width:460px;margin:0 auto;color:#fff}
-#gate h1{font:900 68px/.9 var(--big);text-transform:uppercase;margin:0 0 18px}
-#gate .btn{background:var(--gold);color:var(--ink);margin-top:14px}
-label{display:block;font-weight:700;margin-bottom:6px}
-input{width:100%;height:54px;border:2px solid #9aa1b5;border-radius:10px;padding:0 14px;background:#fff;color:var(--ink);font-size:19px}
-dialog{border:0;padding:0;width:100%;max-width:520px;max-height:100dvh;height:100dvh;margin:0 auto;background:var(--paper);color:var(--ink);overscroll-behavior:contain}
-dialog form{padding:0 16px calc(30px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:18px}
-#pv{display:block;width:100%;height:calc(270px + env(safe-area-inset-top))}
-fieldset{border:0;margin:0;padding:0}legend{font-weight:700;padding:0;margin-bottom:8px}
-.opts{display:flex;gap:8px;flex-wrap:wrap}
-.opts button{min-width:48px;height:48px;border-radius:10px;padding:0 13px;background:#e9ebf2;font-weight:600}
-.opts button[aria-pressed=true]{box-shadow:0 0 0 3px var(--paper),0 0 0 6px var(--ink)}
-.stack{display:flex;flex-direction:column;gap:10px}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
-</style>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Kumašin">
+<meta name="theme-color" content="#0c0a16">
+<link rel="stylesheet" href="/style.css">
+<script type="module" src="/app.js"></script>
 </head>
 <body>
 <div id="gate" hidden>
-  <h1>Kum<br>Duel</h1>
-  <p>Zadaci svakog dana, mišići i jedna borba dnevno. Ulaze samo dvojica.</p>
+  <h1><img src="/art/logo.png" alt="Kumašin Rivalry" width="470" height="180"></h1>
+  <p>Svaki dan izazovi, svaka nedelja duel. Ulaze samo dvojica.</p>
   <form id="login">
     <label for="code">Tvoj kod</label>
     <input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="9" placeholder="XXXX-XXXX" required>
@@ -96,374 +23,37 @@ fieldset{border:0;margin:0;padding:0}legend{font-weight:700;padding:0;margin-bot
   </form>
 </div>
 <div id="app" hidden>
-  <div id="arena">
-    <canvas id="cv" role="img" aria-label="Tvoj borac i protivnik u ringu"></canvas>
-    <div class="tag me"><b></b><span></span><div class="hp"><i></i></div></div>
-    <div class="tag foe"><b></b><span></span><div class="hp"><i></i></div></div>
-    <button id="gear" aria-label="Podešavanja"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M3 7h9M18 7h3M3 17h3M12 17h9"/><circle cx="15" cy="7" r="3"/><circle cx="9" cy="17" r="3"/></svg></button>
-    <div id="end"><h2 aria-live="polite"></h2><p></p><button class="btn" id="close">Preskoči</button></div>
-  </div>
+  <header id="hud">
+    <img class="logo" src="/art/logo.png" alt="Kumašin Rivalry" width="470" height="180">
+    <div class="chip me"><canvas aria-hidden="true"></canvas><div><b></b><span></span><div class="bar"><i></i></div></div></div>
+    <div class="chip foe"><canvas aria-hidden="true"></canvas><div><b></b><span></span><div class="bar"><i></i></div></div></div>
+  </header>
   <main>
-    <button class="btn go" id="go"></button>
-    <div id="tip" hidden><p></p><button class="btn" id="pushon">Uključi notifikacije</button></div>
-    <section>
-      <h2>Danas</h2>
-      <div class="bar" aria-hidden="true"><div class="me"></div><div class="foe"></div></div>
-      <div class="cols"><span>Ti</span><span id="foen"></span></div>
-      <ul id="tasks"></ul>
-      <p class="note" id="bonus"></p>
-    </section>
-    <section><h2>Rezultat</h2><table><thead></thead><tbody></tbody></table></section>
-    <section id="pastbox"><h2>Borbe</h2><div id="past"></div></section>
+    <div class="tab" id="t-home">
+      <div id="arena">
+        <canvas id="cv" role="img" aria-label="Vas dvojica: mišići rastu kako dan odmiče"></canvas>
+        <img id="vs" src="/art/vs.png" alt="protiv" width="163" height="162">
+        <div class="plate me"></div><div class="plate foe"></div>
+      </div>
+      <section class="pan" id="champ" hidden></section>
+      <div id="today">
+        <section class="pan"><div id="lead"></div><div class="list" id="core"></div><small id="queued"></small></section>
+        <section class="pan"><h2>Bonus XP</h2><div class="list" id="bonus"></div></section>
+      </div>
+      <section class="pan"><div id="chest"></div><div class="sum" id="sum"></div></section>
+      <section class="pan" id="tip" hidden><p></p><button class="btn" id="pushon">Uključi notifikacije</button></section>
+    </div>
+    <div class="tab" id="t-duel" hidden></div>
+    <div class="tab" id="t-ach" hidden></div>
+    <div class="tab" id="t-set" hidden></div>
   </main>
+  <nav aria-label="Delovi igre">
+    <button data-tab="home"><img src="/art/kuca.png" alt="">Početna</button>
+    <button data-tab="duel"><img src="/art/rang.png" alt="">Duel</button>
+    <button data-tab="ach"><img src="/art/orden.png" alt="">Dostignuća</button>
+    <button data-tab="set"><img src="/art/zupcanik.png" alt="">Podešavanja</button>
+  </nav>
 </div>
-<dialog id="prof" aria-label="Tvoj borac"><canvas id="pv" aria-hidden="true"></canvas>
-  <form id="pform">
-    <div><label for="name">Ime u ringu</label><input id="name" maxlength="14" autocomplete="off" required></div>
-    <div id="looks" class="stack"></div>
-    <div class="stack"><button class="btn">Sačuvaj</button><button type="button" class="btn alt" id="pclose">Nazad</button><button type="button" class="btn alt" id="out">Odjavi se sa ovog telefona</button></div>
-  </form>
-</dialog>
 <div id="msg" role="status" hidden></div>
-<script>
-'use strict';
-var $ = function (s, r) { return (r || document).querySelector(s); };
-var OK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13l5 5L20 6"/></svg>';
-var CALM = matchMedia('(prefers-reduced-motion:reduce)').matches;
-
-/* ---------- borci ---------- */
-var INK = '#141a2e', COL = { 1: '#e03126', 2: '#1d4ed8' }, DARK = { 1: '#a81d15', 2: '#1437a0' };
-var SKIN = [['#f6cfae', '#dfa57e'], ['#e3ac82', '#c4855a'], ['#b97b50', '#965b35'], ['#7d4d31', '#5e361f']];
-var HAIR = ['#1f1a1a', '#5b3a22', '#d9a441', '#b5451f', '#a9adb8'];
-// Uglovi u stepenima: 0 je pravo dole, plus je ka protivniku. 1 = zadnja ruka i noga, 2 = prednja.
-var POSE = {
-  stand: { lean: 0, dx: 0, dy: 0, rot: 0, u1: -20, f1: -4, u2: 20, f2: 4, t1: -9, c1: -3, t2: 9, c2: 3 },
-  flex: { lean: 0, dx: 0, dy: 0, rot: 0, u1: -98, f1: -200, u2: 98, f2: 200, t1: -14, c1: -4, t2: 14, c2: 4 },
-  guard: { lean: 5, dx: 0, dy: 0, rot: 0, u1: 22, f1: 148, u2: 48, f2: 150, t1: -26, c1: -34, t2: 30, c2: 2 },
-  punch: { lean: 17, dx: 26, dy: 0, rot: 0, u1: -30, f1: 95, u2: 88, f2: 92, t1: -36, c1: -42, t2: 40, c2: 4 },
-  kick: { lean: -17, dx: 20, dy: 4, rot: 0, u1: -38, f1: 70, u2: 30, f2: 135, t1: -12, c1: -8, t2: 96, c2: 88 },
-  hit: { lean: -20, dx: -12, dy: 0, rot: 0, u1: -58, f1: -20, u2: 62, f2: 105, t1: -30, c1: -20, t2: 16, c2: -12 },
-  dodge: { lean: -26, dx: -24, dy: 0, rot: 0, u1: 10, f1: 130, u2: 30, f2: 145, t1: -34, c1: -40, t2: 24, c2: -8 },
-  ko: { lean: 0, dx: 64, dy: 13, rot: -88, u1: -48, f1: -70, u2: 52, f2: 30, t1: -12, c1: -4, t2: 16, c2: 30 },
-  win: { lean: 0, dx: 0, dy: 0, rot: 0, u1: -152, f1: -178, u2: 152, f2: 178, t1: -16, c1: -5, t2: 16, c2: 5 }
-};
-function Fighter(p, dir) {
-  this.p = p; this.dir = dir; this.x = 0; this.pose = 'stand'; this.cur = Object.assign({}, POSE.stand); this.m = p.m; this.until = 0; this.flash = 0;
-}
-Fighter.prototype.step = function (dt) {
-  var k = CALM ? 1 : 1 - Math.exp(-dt / (this.pose === 'punch' || this.pose === 'kick' || this.pose === 'hit' ? 45 : 95)), to = POSE[this.pose];
-  for (var i in to) this.cur[i] += (to[i] - this.cur[i]) * k;
-  this.m += (this.p.m - this.m) * (CALM ? 1 : 1 - Math.exp(-dt / 500));
-};
-function pt(a, len, from) { a *= Math.PI / 180; return [from[0] + Math.sin(a) * len, from[1] + Math.cos(a) * len]; }
-// Ud kao mišić: širina na početku, u sredini i na kraju.
-function limb(c, a, b, w1, wm, w2) {
-  var dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l, mx = a[0] + dx * .42, my = a[1] + dy * .42;
-  var ang = Math.atan2(dy, dx);
-  c.moveTo(a[0] + nx * w1 / 2, a[1] + ny * w1 / 2);
-  c.quadraticCurveTo(mx + nx * (wm - (w1 + w2) / 4), my + ny * (wm - (w1 + w2) / 4), b[0] + nx * w2 / 2, b[1] + ny * w2 / 2);
-  c.arc(b[0], b[1], w2 / 2, ang + Math.PI / 2, ang - Math.PI / 2, true);
-  c.quadraticCurveTo(mx - nx * (wm - (w1 + w2) / 4), my - ny * (wm - (w1 + w2) / 4), a[0] - nx * w1 / 2, a[1] - ny * w1 / 2);
-  c.arc(a[0], a[1], w1 / 2, ang - Math.PI / 2, ang + Math.PI / 2, true);
-  c.closePath();
-}
-function ball(c, p, r) { c.moveTo(p[0] + r, p[1]); c.arc(p[0], p[1], r, 0, 7); c.closePath(); }
-function part(c, fill, draw) {
-  c.beginPath(); draw(); c.lineWidth = 5; c.strokeStyle = INK; c.lineJoin = 'round'; c.stroke(); c.fillStyle = fill; c.fill();
-}
-Fighter.prototype.draw = function (c, ground, time) {
-  var q = this.cur, m = this.m, id = this.p.id, L = this.p.look, sk = SKIN[L.skin], skin = this.flash > time ? '#fff' : sk[0], shade = sk[1];
-  var br = CALM || this.pose === 'ko' ? 0 : Math.sin(time / 420 + id) * (.8 + m), pose = this.pose;
-  c.save();
-  c.translate(this.x + q.dx * this.dir, ground - q.dy); c.scale(this.dir, 1); c.rotate(q.rot * Math.PI / 180);
-  // noge
-  var TH = 43, CA = 41, hw = 8 + 3 * m;
-  var drop = Math.max(TH * Math.cos(q.t1 * Math.PI / 180) + CA * Math.cos(q.c1 * Math.PI / 180), TH * Math.cos(q.t2 * Math.PI / 180) + CA * Math.cos(q.c2 * Math.PI / 180));
-  var hip = [0, -drop - 7];
-  [[-hw, q.t1, q.c1], [hw, q.t2, q.c2]].forEach(function (g) {
-    var h = [g[0], hip[1]], k = pt(g[1], TH, h), f = pt(g[2], CA, k);
-    part(c, skin, function () { limb(c, k, f, 9 + 5 * m, 9 + 13 * m, 7 + 2 * m); });
-    part(c, skin, function () { limb(c, h, k, 13 + 9 * m, 12 + 14 * m, 9 + 5 * m); });
-    part(c, '#fff', function () { var a = g[2] * Math.PI / 180; c.save(); c.translate(f[0], f[1]); c.rotate(-a + (g[2] > 60 ? 0 : a)); c.roundRect(-7, -5, 21, 12, 5); c.restore(); });
-    var kn = pt(g[1], TH * .62, h);
-    part(c, COL[id], function () { limb(c, h, kn, 17 + 9 * m, 14 + 14 * m, 17 + 10 * m); });
-  });
-  // trup
-  c.translate(hip[0], hip[1]); c.rotate(q.lean * Math.PI / 180);
-  var sw = 17 + 16 * m, sy = -56 - br * .5, ww = 12 + 4 * m, lat = 14 + 17 * m;
-  var arm = function (s, ua, fa, front) {
-    var S = [s * sw, sy + 4 + 2 * m], E = pt(ua, 27, S), H = pt(fa, 25, E), tight = Math.abs(fa) > 100 ? 1 : .75;
-    part(c, skin, function () { limb(c, E, H, 8 + 6 * m, 7 + 12 * m, 6 + 3 * m); });
-    part(c, skin, function () { limb(c, S, E, 9 + 9 * m, 7 + 21 * m * tight, 8 + 6 * m); });
-    part(c, skin, function () { ball(c, S, 7 + 9 * m); });
-    if (m > .22) { c.beginPath(); c.arc(S[0], S[1], 5 + 7 * m, .3, 1.9); c.lineWidth = 2; c.strokeStyle = shade; c.stroke(); }
-    part(c, COL[id], function () { ball(c, H, 9 + m); });
-    part(c, '#fff', function () { var w = pt(fa, -10, H); limb(c, w, pt(fa, 3, w), 10 + 3 * m, 10 + 3 * m, 10 + 3 * m); });
-  };
-  arm(-1, q.u1, q.f1, false);
-  part(c, skin, function () { limb(c, [2, sy + 2], [3, sy - 16], 11 + 13 * m, 10 + 9 * m, 11 + 7 * m); });
-  part(c, skin, function () {
-    c.moveTo(-ww, 2); c.quadraticCurveTo(-ww, -16, -lat, -34); c.quadraticCurveTo(-sw - 2, sy + 12, -sw, sy);
-    c.quadraticCurveTo(-8, sy - 5 - 9 * m, 0, sy - 5 - 9 * m); c.quadraticCurveTo(8, sy - 5 - 9 * m, sw, sy);
-    c.quadraticCurveTo(sw + 2, sy + 12, lat, -34); c.quadraticCurveTo(ww, -16, ww, 2); c.closePath();
-  });
-  c.strokeStyle = shade; c.lineWidth = 2.2; c.lineCap = 'round';
-  c.beginPath();
-  var py = sy + 17 + 5 * m, pw = sw * .78;
-  if (m < .16) { [-37, -31, -25].forEach(function (y) { c.moveTo(-10, y); c.lineTo(-4, y + 2); c.moveTo(6, y + 2); c.lineTo(11, y); }); }
-  c.moveTo(-pw, py - 5 - 3 * m); c.quadraticCurveTo(-pw * .55, py + 3 + 3 * m, 1, py - 2); c.quadraticCurveTo(pw * .6, py + 3 + 3 * m, pw, py - 5 - 3 * m);
-  if (m > .12) { c.moveTo(1, py - 2); c.lineTo(1, py - 10 - 6 * m); }
-  if (m > .2) { c.moveTo(1, py + 3); c.lineTo(1, -5); [-24, -16, -9].forEach(function (y) { c.moveTo(-ww * .55, y); c.lineTo(ww * .62, y); }); }
-  c.stroke();
-  part(c, '#fff', function () { c.roundRect(-ww - 3, -4, ww * 2 + 6, 8, 3); });
-  // glava
-  var hy = sy - 29 - 2 * m, hair = HAIR[L.color], HR = 16.5;
-  c.save(); c.translate(3, hy); if (pose === 'hit') c.rotate(-.28);
-  if (L.hair === 2) part(c, hair, function () { c.roundRect(-20, -15, 25, 36, 11); });
-  part(c, skin, function () { c.ellipse(0, 0, HR, HR + 2, 0, 0, 7); });
-  if (L.beard) {
-    c.globalAlpha = L.beard === 1 ? .42 : 1; c.fillStyle = hair; c.beginPath(); c.moveTo(-HR + 1, 0); c.quadraticCurveTo(-HR + 1, HR + 2 + (L.beard === 2 ? 6 : 0), 3, HR + 1.5 + (L.beard === 2 ? 6 : 0));
-    c.quadraticCurveTo(HR - 1, HR, HR - .5, 1); c.quadraticCurveTo(9, 6, 5, 4.5); c.quadraticCurveTo(-6, 7, -HR + 1, 0); c.fill(); c.globalAlpha = 1;
-  }
-  c.strokeStyle = c.fillStyle = INK; c.lineWidth = 2.4;
-  if (pose === 'ko') { c.beginPath(); [-1, 10].forEach(function (x) { c.moveTo(x - 3, -5); c.lineTo(x + 3, 1); c.moveTo(x + 3, -5); c.lineTo(x - 3, 1); }); c.stroke(); }
-  else {
-    c.beginPath(); c.arc(-1, -2, 2.1, 0, 7); c.arc(10, -2, 2.1, 0, 7); c.fill();
-    var mad = pose === 'stand' || pose === 'win' ? 0 : 3; c.beginPath(); c.moveTo(-6, -8 - mad * .3); c.lineTo(3, -8 + mad); c.moveTo(7, -8 + mad); c.lineTo(14, -8 - mad * .3); c.stroke();
-  }
-  c.strokeStyle = L.beard === 2 ? '#fff' : INK; c.beginPath();
-  if (pose === 'hit' || pose === 'ko') c.arc(5, 9, 2.8, 0, 7); else if (pose === 'win' || pose === 'flex') c.arc(5, 6, 5, .3, 2.8); else { c.moveTo(1, 9); c.lineTo(10, 8.5); }
-  c.stroke();
-  if (L.hair === 0 || L.hair === 2) part(c, hair, function () { c.moveTo(-HR - 1, -1); c.quadraticCurveTo(-HR - 2, -21, 2, -21); c.quadraticCurveTo(HR + 2, -20, HR, -8); c.quadraticCurveTo(4, -9, -7, -11); c.quadraticCurveTo(-11, -6, -HR - 1, -1); c.closePath(); });
-  if (L.hair === 3) part(c, hair, function () { c.moveTo(-14, -11); c.quadraticCurveTo(-15, -32, 5, -31); c.quadraticCurveTo(15, -28, 11, -14); c.quadraticCurveTo(-2, -20, -14, -11); c.closePath(); });
-  if (L.hair === 4) { part(c, COL[id], function () { c.moveTo(-HR - 1, -7); c.quadraticCurveTo(-HR, -23, 0, -23); c.quadraticCurveTo(HR, -23, HR, -7); c.closePath(); }); part(c, DARK[id], function () { c.roundRect(3, -11, 25, 6, 3); }); }
-  c.restore();
-  arm(1, q.u2, q.f2, true);
-  c.restore();
-};
-
-/* ---------- arena ---------- */
-var cv = $('#cv'), F = [], floats = [], shake = 0, last = 0;
-function fit(el) {
-  var r = el.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 3), w = Math.round(r.width * d), h = Math.round(r.height * d);
-  if (el.width !== w || el.height !== h) { el.width = w; el.height = h; }
-  var c = el.getContext('2d'), s = w / 360; c.setTransform(s, 0, 0, s, 0, 0); return { c: c, H: h / s };
-}
-function ring(c, H, g, a, b) {
-  var sl = Math.min(g * .16, 24);
-  c.fillStyle = COL[b]; c.fillRect(-20, -20, 400, H + 40);
-  c.fillStyle = COL[a]; c.beginPath(); c.moveTo(-20, -20); c.lineTo(180 + sl, -20); c.lineTo(180 - sl, g); c.lineTo(-20, g); c.fill();
-  c.fillStyle = '#ffffff'; c.beginPath(); c.moveTo(177 + sl, -20); c.lineTo(185 + sl, -20); c.lineTo(185 - sl, g); c.lineTo(177 - sl, g); c.fill();
-  c.fillStyle = 'rgba(20,26,46,.38)';
-  for (var i = 0; i < 15; i++) { var x = i * 27 - 8, y = g - 64 - (i * 37 % 13); c.beginPath(); c.arc(x, y, 10, 0, 7); c.fill(); c.beginPath(); c.roundRect(x - 15, y + 11, 30, 80, 10); c.fill(); }
-  c.lineWidth = 4; [[-78, '#fff'], [-54, '#ffd23f'], [-30, '#fff']].forEach(function (r) { c.strokeStyle = r[1]; c.beginPath(); c.moveTo(-20, g + r[0]); c.lineTo(380, g + r[0]); c.stroke(); });
-  c.fillStyle = '#eceef5'; c.fillRect(-20, g - 14, 400, H - g + 40); c.fillStyle = '#cfd4e2'; c.fillRect(-20, g - 14, 400, 3);
-}
-function frame(now) {
-  requestAnimationFrame(frame);
-  if (!S || $('#app').hidden || document.hidden || (scrollY > 380 && !playing && !$('#prof').open)) return;
-  var dt = Math.min(60, now - last); last = now;
-  if ($('#prof').open) { drawPreview(now, dt); return; }
-  var f = fit(cv), c = f.c, H = f.H, g = playing ? H * .64 : H - 26;
-  c.save(); if (shake > now && !CALM) c.translate((Math.random() - .5) * 9, (Math.random() - .5) * 9);
-  ring(c, H, g, F[0].p.id, F[1].p.id);
-  F.forEach(function (o, i) {
-    var home = playing ? (i ? 238 : 122) : (i ? 268 : 92); o.x += ((home) - o.x) * (o.x && !CALM ? .12 : 1);
-    if (!playing && o.until < now) { o.pose = o.pose === 'flex' || CALM ? 'stand' : 'flex'; o.until = now + (o.pose === 'flex' ? 1700 : 2600 + Math.random() * 2600); }
-    o.step(dt); c.fillStyle = 'rgba(20,26,46,.22)'; c.beginPath(); c.ellipse(o.x + o.cur.dx * o.dir * .7, g + 1, 38 + 12 * o.m, 6, 0, 0, 7); c.fill();
-  });
-  F.slice().sort(function (a, b) { return (a.pose === 'punch' || a.pose === 'kick') - (b.pose === 'punch' || b.pose === 'kick'); }).forEach(function (o) { o.draw(c, g, now); });
-  floats = floats.filter(function (o) { return now < o.t + 1100; });
-  floats.forEach(function (o) {
-    var k = (now - o.t) / 1100, y = g - o.y - (CALM ? 0 : 38 * (1 - Math.pow(1 - k, 3)));
-    c.globalAlpha = k > .7 ? (1 - k) / .3 : 1; c.textAlign = 'center'; c.font = '900 ' + o.s + 'px "Avenir Next Condensed","Roboto Condensed","Arial Narrow",sans-serif'; c.lineJoin = 'round';
-    c.lineWidth = 6; c.strokeStyle = INK; c.strokeText(o.txt, o.x, y); c.fillStyle = o.col || '#ffd23f'; c.fillText(o.txt, o.x, y); c.globalAlpha = 1;
-  });
-  c.restore();
-}
-function drawPreview(now, dt) {
-  var f = fit($('#pv')), c = f.c, me = mine();
-  c.fillStyle = COL[me.id]; c.fillRect(0, 0, 360, f.H); c.fillStyle = '#eceef5'; c.fillRect(0, f.H - 34, 360, 40);
-  if (!PV) return; PV.x = 180; PV.pose = 'flex'; PV.step(dt); PV.draw(c, f.H - 20, now);
-}
-
-/* ---------- podaci ---------- */
-var KEY = 'duel-kod', code = '', S = null, Q = [], busy = false, playing = null, PV = null;
-function load(k, d) { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } }
-function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* privatni režim */ } }
-function mine() { return S.players.filter(function (p) { return p.id === S.me; })[0]; }
-function rival() { return S.players.filter(function (p) { return p.id !== S.me; })[0]; }
-function esc(s) { return String(s).replace(/[&<>"]/g, function (x) { return '&#' + x.charCodeAt(0) + ';'; }); }
-function dayNow() { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Belgrade', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()); }
-var msgT; function say(t) { var m = $('#msg'); m.textContent = t; m.hidden = false; clearTimeout(msgT); msgT = setTimeout(function () { m.hidden = true; }, 4200); }
-function api(path, body) {
-  return fetch('/api/' + path, { method: body ? 'POST' : 'GET', headers: { Authorization: 'Bearer ' + code, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined })
-    .catch(function () { throw new Error('Nema interneta.'); })
-    .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (r.ok) return j; var e = new Error(j.error || 'Server ne odgovara. Probaj ponovo.'); e.status = r.status; throw e; }); });
-}
-function xpOf(done) { var n = 0, all = true; S.tasks.forEach(function (t) { if (done & (1 << t.bit)) n += t.xp; else all = false; }); return n + (all ? S.bonus : 0); }
-function put(p, bit, on) {
-  p.done = on ? p.done | (1 << bit) : p.done & ~(1 << bit); var d = xpOf(p.done) - p.today; p.today += d; p.xp += d; p.week += d; p.m = 1 - Math.exp(-p.xp / 5000);
-}
-function take(s) {
-  S = s; save('duel-stanje', s);
-  Q.forEach(function (q) { if (q.day === S.day) put(mine(), q.bit, q.on); }); render();
-}
-function flush() {
-  if (busy || !Q.length) return Promise.resolve(); busy = true;
-  var q = Q[0];
-  return api('check', q).then(function (s) { Q.shift(); save('duel-red', Q); take(s); }, function (e) {
-    if (e.status >= 400 && e.status < 500 && e.status !== 401 && e.status !== 429) { Q.shift(); save('duel-red', Q); say(e.message); return; }
-    if (e.status === 401) return gate(e.message); throw e;
-  }).then(function () { busy = false; return flush(); }, function () { busy = false; render(); });
-}
-function sync() {
-  if (!code) return Promise.resolve();
-  if (S && S.day !== dayNow()) { S.day = dayNow(); S.fight = null; S.players.forEach(function (p) { p.done = 0; p.today = 0; }); render(); }
-  if (Q.length) return flush();
-  return api('state').then(function (s) { if (!Q.length) take(s); }, function (e) { if (e.status === 401) gate(e.message); else if (!S) gate(e.message); });
-}
-
-/* ---------- prikaz ---------- */
-var RANK = [[19, 'Legenda'], [14, 'Betonac'], [10, 'Zver'], [7, 'Mrcina'], [4, 'Teretanac'], [2, 'Početnik'], [1, 'Kost i koža']];
-function rank(l) { return RANK.filter(function (r) { return l >= r[0]; })[0][1]; }
-function seen(d) { return load('duel-video', '') >= d; }
-function nice(d) { var a = d.split('-'); return +a[2] + '. ' + +a[1] + '.'; }
-function render() {
-  if (!S) return;
-  var a = mine(), b = rival(); if (!$('#gate').hidden) { $('#gate').hidden = true; $('#msg').hidden = true; } $('#app').hidden = false; document.body.classList.toggle('flip', a.id === 2);
-  if (!playing) {
-    if (!F.length) F = [new Fighter(a, 1), new Fighter(b, -1)];
-    F[0].p = a; F[1].p = b;
-    [[a, '.tag.me'], [b, '.tag.foe']].forEach(function (x) { $(x[1] + ' b').textContent = x[0].name; $(x[1] + ' span').textContent = x[0].ready ? 'Nivo ' + x[0].level + ', ' + rank(x[0].level) : 'Još nije u ringu'; });
-  }
-  var go = $('#go'), f = S.fight, pc = function (p) { return Math.round(p.form * 100) + '%'; }; go.disabled = !b.ready;
-  go.innerHTML = !b.ready ? 'Čeka se protivnik<small>Pošalji mu njegov link i kod.</small>' : !f ? 'Započni borbu<small>Jednom dnevno. Forma: ti ' + pc(a) + ', ' + esc(b.name) + ' ' + pc(b) + '</small>'
-    : !seen(f.day) ? 'Pogledaj borbu<small>' + (f.starter === a.id ? 'Današnja borba je spremna.' : esc(b.name) + ' te je izazvao danas.') + '</small>'
-    : 'Pogledaj ponovo<small>Danas: ' + (f.winner === a.id ? 'tvoja pobeda' : esc(b.name) + ' pobeđuje') + '. Nova borba sutra.</small>';
-  var bars = document.querySelectorAll('.bar div'); [a, b].forEach(function (p, i) { bars[i].textContent = p.today; bars[i].style.flexGrow = p.today + 8; }); $('#foen').textContent = b.name;
-  var ul = $('#tasks');
-  if (ul.children.length !== S.tasks.length) ul.innerHTML = S.tasks.map(function (t) { return '<li><button class="t me" data-bit="' + t.bit + '"><i class="ck own">' + OK + '</i><span>' + esc(t.name) + '</span><em>+' + t.xp + '</em><i class="ck foe" role="img">' + OK + '</i></button></li>'; }).join('');
-  S.tasks.forEach(function (t, i) {
-    var el = ul.children[i].firstChild, his = !!(b.done & (1 << t.bit)), o = el.lastChild; el.setAttribute('aria-pressed', !!(a.done & (1 << t.bit)));
-    o.classList.toggle('on', his); o.setAttribute('aria-label', b.name + (his ? ': urađeno' : ': nije urađeno'));
-  });
-  $('#bonus').textContent = Q.length ? 'Sačuvano u telefonu. Šalje se čim bude interneta.' : 'Sve štiklirano donosi još +' + S.bonus + ' XP, a pobeda u borbi +' + S.winXp + '.';
-  $('thead').innerHTML = '<tr><th></th><th class="me">' + esc(a.name) + '</th><th class="foe">' + esc(b.name) + '</th></tr>';
-  var next = function (p) { return 50 * (p.level + 1) * p.level - p.xp; };
-  $('tbody').innerHTML = [['Ukupno XP', a.xp, b.xp], ['Zadnjih 7 dana', a.week, b.week], ['Niz dana, 100+ XP', a.streak, b.streak], ['Pobede', a.wins, b.wins], ['XP do nivoa', Math.max(0, next(a)), Math.max(0, next(b)), 1]].map(function (r) {
-    return '<tr><td>' + r[0] + '</td><td class="' + (r[1] > r[2] && !r[3] ? 'top' : '') + '">' + r[1] + '</td><td class="' + (r[2] > r[1] && !r[3] ? 'top' : '') + '">' + r[2] + '</td></tr>'; }).join('');
-  var past = S.past.filter(function (p) { return p.day !== S.day || seen(p.day); }); $('#pastbox').hidden = !past.length;
-  $('#past').innerHTML = past.map(function (p) { var w = p.winner === a.id; return '<button data-day="' + p.day + '"><span>' + nice(p.day) + '</span><b class="' + (w ? 'me' : 'foe') + '">' + esc((w ? a : b).name) + '</b><span>Snimak</span></button>'; }).join('');
-  tip();
-}
-var IOS = /iPhone|iPad|iPod/.test(navigator.userAgent), APP = navigator.standalone || matchMedia('(display-mode:standalone)').matches;
-function tip() {
-  var t = $('#tip'), can = 'PushManager' in window && 'Notification' in window, on = can && Notification.permission === 'granted' && S.push && load('duel-push', 0), txt = '';
-  $('#pushon').hidden = !can || (IOS && !APP);
-  if (IOS && !APP) txt = 'Za pravu aplikaciju: Share, pa Add to Home Screen. Notifikacije rade tek kad je otvoriš sa početnog ekrana.';
-  else if (can && Notification.permission === 'denied') { txt = 'Notifikacije su isključene u podešavanjima telefona za Kum Duel.'; $('#pushon').hidden = true; }
-  else if (can && !on) txt = 'Uključi notifikacije, da ti stigne ko je pobedio.';
-  t.hidden = !txt; $('#tip p').textContent = txt;
-}
-$('#pushon').onclick = function () {
-  var b = this; b.disabled = true;
-  Notification.requestPermission().then(function (p) {
-    if (p !== 'granted') throw new Error('Notifikacije nisu dozvoljene.');
-    return navigator.serviceWorker.ready;
-  }).then(function (r) {
-    var raw = atob(S.vapid.replace(/-/g, '+').replace(/_/g, '/'));
-    return r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: Uint8Array.from(raw, function (x) { return x.charCodeAt(0); }) });
-  }).then(function (s) { return api('push', s.toJSON()); }).then(function (s) { save('duel-push', 1); take(s); say('Uključeno. Probna notifikacija stiže za koji trenutak.'); })
-    .catch(function (e) { say(e.message); tip(); }).then(function () { b.disabled = false; });
-};
-$('#tasks').onclick = function (e) {
-  var el = e.target.closest('.t'); if (!el) return;
-  if (S.day !== dayNow()) return sync();
-  var bit = +el.dataset.bit, a = mine(), on = !(a.done & (1 << bit)), was = a.today;
-  put(a, bit, on); Q.push({ bit: bit, on: on, day: S.day }); save('duel-red', Q); render();
-  if (on) { floats.push({ x: 92, y: 200, s: 34, t: performance.now(), txt: '+' + (a.today - was) + ' XP' }); F[0].pose = 'flex'; F[0].until = performance.now() + 1700; }
-  flush();
-};
-
-/* ---------- borba ---------- */
-function wait(ms, run) { return new Promise(function (ok) { var t = setTimeout(ok, ms); run.skip.push(function () { clearTimeout(t); ok(); }); }); }
-function play(f) {
-  var i0 = f.p[0].id === S.me ? 0 : 1, side = [i0, 1 - i0], run = playing = { skip: [], done: false, f: f }, hp = [$('.tag.me .hp i'), $('.tag.foe .hp i')], end = $('#end');
-  F = side.map(function (k, n) { var o = new Fighter(f.p[k], n ? -1 : 1); o.pose = 'guard'; return o; });
-  ['.tag.me b', '.tag.foe b'].forEach(function (s, n) { $(s).textContent = f.p[side[n]].name; });
-  hp.forEach(function (x) { x.style.transform = 'none'; }); $('h2', end).textContent = ''; $('p', end).textContent = ''; $('#close').textContent = 'Preskoči';
-  document.body.classList.add('fight'); $('#close').focus({ preventScroll: true });
-  var beat = Math.min(950, 12500 / f.moves.length);
-  var life = function (mv) { side.forEach(function (k, n) { hp[n].style.transform = 'scaleX(' + mv[3 + k] / f.max[k] + ')'; }); };
-  var p = wait(900, run);
-  f.moves.forEach(function (mv) {
-    p = p.then(function () {
-      if (run.done) return;
-      var n = side.indexOf(mv[0]), A = F[n], D = F[1 - n], x = n ? 122 : 238; A.pose = mv[1] === 'kick' ? 'kick' : 'punch'; if (mv[1] === 'miss') D.pose = 'dodge';
-      return wait(beat * .17, run).then(function () {
-        if (run.done) return; var now = performance.now();
-        if (mv[1] === 'miss') floats.push({ x: x, y: 176, s: 24, t: now, txt: 'Promašaj', col: '#fff' });
-        else {
-          D.pose = 'hit'; D.flash = now + 70; life(mv); floats.push({ x: x, y: 176, s: mv[1] === 'crit' ? 50 : 34, t: now, txt: (mv[1] === 'crit' ? 'BAM ' : '') + mv[2] });
-          if (mv[1] === 'crit') shake = now + 260;
-        }
-        return wait(beat * .33, run);
-      }).then(function () { if (!run.done) { A.pose = 'guard'; if (mv[3 + side[1 - n]] > 0) D.pose = 'guard'; } return wait(beat * .5, run); });
-    });
-  });
-  p.then(function () { finish(run); });
-}
-function finish(run) {
-  if (playing !== run || run.over) return; run.over = run.done = true;
-  var f = run.f, won = f.winner === S.me, W = F[won ? 0 : 1], L = F[won ? 1 : 0], mv = f.moves[f.moves.length - 1], loser = $(won ? '.tag.foe .hp i' : '.tag.me .hp i');
-  loser.style.transform = 'scaleX(0)'; var wk = f.p[0].id === f.winner ? 0 : 1; $(won ? '.tag.me .hp i' : '.tag.foe .hp i').style.transform = 'scaleX(' + mv[3 + wk] / f.max[wk] + ')';
-  W.pose = 'win'; L.pose = 'ko'; $('#end h2').textContent = won ? 'Nokaut! Pobeda' : 'Nokaut. Poraz'; $('#end p').textContent = won ? '+' + S.winXp + ' XP. ' + L.p.name + ' traži revanš sutra.' : W.p.name + ' slavi danas. Skupi XP za revanš.';
-  $('#close').textContent = 'Nazad'; if (!seen(f.day)) save('duel-video', f.day);
-}
-$('#close').onclick = function () {
-  var r = playing; if (!r) return;
-  if (!r.over) { r.done = true; r.skip.forEach(function (x) { x(); }); finish(r); return; }
-  playing = null; F = []; document.body.classList.remove('fight'); render(); sync();
-};
-$('#go').onclick = function () {
-  if (S.fight) return play(S.fight);
-  var b = this; b.disabled = true;
-  flush().then(function () { if (Q.length) throw new Error('Nema interneta. Borba traži vezu.'); return api('fight', {}); })
-    .then(function (s) { take(s); play(S.fight); }).catch(function (e) { say(e.message); render(); });
-};
-$('#past').onclick = function (e) { var b = e.target.closest('button'); if (b) api('fight?day=' + b.dataset.day).then(play).catch(function (x) { say(x.message); }); };
-
-/* ---------- profil i ulaz ---------- */
-var LOOKS = [['skin', 'Ten', SKIN.map(function (s) { return s[0]; })], ['hair', 'Kosa', ['Kratka', 'Ćelav', 'Duga', 'Čirokana', 'Kačket']], ['color', 'Boja kose', HAIR], ['beard', 'Brada', ['Bez brade', 'Kratka', 'Puna']]];
-function openProfile() {
-  var a = mine(); PV = new Fighter(Object.assign({}, a, { look: Object.assign({}, a.look) }), 1); $('#name').value = a.ready ? a.name : ''; $('#pclose').hidden = $('#out').hidden = !a.ready; looks(); if (!$('#prof').open) $('#prof').showModal();
-}
-function looks() {
-  $('#looks').innerHTML = LOOKS.map(function (l) { return '<fieldset><legend>' + l[1] + '</legend><div class="opts">' + l[2].map(function (v, i) {
-    var sw = v[0] === '#'; return '<button type="button" data-k="' + l[0] + '" data-i="' + i + '" aria-pressed="' + (PV.p.look[l[0]] === i) + '"' + (sw ? ' style="background:' + v + '" aria-label="' + l[1] + ' ' + (i + 1) + '"' : '') + '>' + (sw ? '' : v) + '</button>'; }).join('') + '</div></fieldset>'; }).join('');
-}
-$('#looks').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; PV.p.look[b.dataset.k] = +b.dataset.i; looks(); $('[data-k=' + b.dataset.k + '][data-i="' + b.dataset.i + '"]').focus({ preventScroll: true }); };
-$('#prof').addEventListener('cancel', function (e) { if (!mine().ready) e.preventDefault(); });
-$('#gear').onclick = openProfile; $('#pclose').onclick = function () { $('#prof').close(); };
-$('#out').onclick = function () { ['duel-kod', 'duel-stanje', 'duel-red', 'duel-push'].forEach(function (k) { localStorage.removeItem(k); }); location.replace('/'); };
-$('#pform').onsubmit = function (e) { e.preventDefault(); api('profile', { name: $('#name').value, look: PV.p.look }).then(function (s) { F = []; take(s); $('#prof').close(); }).catch(function (x) { say(x.message); }); };
-function gate(why) { S = null; if ($('#prof').open) $('#prof').close(); $('#app').hidden = true; $('#gate').hidden = false; $('#code').value = code; if (why) say(why); }
-function enter(c) {
-  c = c.toUpperCase().replace(/[^A-Z0-9]/g, ''); code = c.slice(0, 4) + '-' + c.slice(4);
-  return api('state').then(function (s) { if (load(KEY, '') !== code) { Q = []; save('duel-red', Q); } save(KEY, code); take(s); if (!mine().ready) openProfile(); });
-}
-$('#login').onsubmit = function (e) { e.preventDefault(); enter($('#code').value).catch(function (x) { say(x.message); }); };
-(function () {
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(function () {});
-  requestAnimationFrame(frame);
-  var link = new URLSearchParams(location.search).get('k'), had = load(KEY, ''); Q = load('duel-red', []);
-  if (link && link.toUpperCase().replace('-', '') !== had.replace('-', '')) enter(link).catch(function (x) { code = link; gate(x.message); });
-  else if (had) { code = had; var s = load('duel-stanje', null); if (s) { S = s; Q.forEach(function (q) { if (q.day === S.day) put(mine(), q.bit, q.on); }); render(); } sync().then(function () { if (S && !mine().ready) openProfile(); }); }
-  else gate();
-  var tick = function () { if (!document.hidden && code && !playing && !$('#prof').open) sync(); };
-  setInterval(tick, 20000); document.addEventListener('visibilitychange', tick); addEventListener('online', tick);
-})();
-</script>
 </body>
 </html>

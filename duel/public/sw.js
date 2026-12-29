@@ -1,17 +1,22 @@
-const C = 'duel-1';
-addEventListener('install', (e) => e.waitUntil(caches.open(C).then((c) => c.addAll(['/', '/ikonica.png'])).then(() => skipWaiting())));
-addEventListener('activate', (e) => e.waitUntil(clients.claim()));
-// Uvek najnovija verzija kad ima interneta, sačuvana kad nema ili kad je spor.
+const C = 'duel-2';
+const CODE = ['/', '/style.css', '/app.js', '/game.js', '/hero.js', '/scene.js'];
+const ART = ['logo', 'vs', 'kovceg', 'kuca', 'rang', 'orden', 'zupcanik', 'trening', 'obrok', 'voda', 'koraci'].map((n) => '/art/' + n + '.png')
+  .concat('/art/pix-latin.woff2', '/art/pix-latin-ext.woff2', '/ikonica.png');
+addEventListener('install', (e) => e.waitUntil(caches.open(C).then((c) => c.addAll([...CODE, ...ART])).then(() => skipWaiting())));
+addEventListener('activate', (e) => e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((x) => x !== C).map((x) => caches.delete(x)))).then(() => clients.claim())));
 addEventListener('fetch', (e) => {
   const u = new URL(e.request.url);
-  if (e.request.method !== 'GET' || u.origin !== location.origin || u.pathname !== '/') return;
-  const net = fetch(e.request).then(async (r) => { if (r.ok) await (await caches.open(C)).put('/', r.clone()); return r; });
-  const slow = new Promise((ok) => setTimeout(ok, 3000)).then(() => caches.match('/'));
-  e.respondWith(Promise.race([net.catch(() => caches.match('/')), slow]).then((r) => r || net));
+  if (e.request.method !== 'GET' || u.origin !== location.origin) return;
+  if (ART.includes(u.pathname)) { e.respondWith(caches.match(u.pathname).then((r) => r || fetch(e.request))); return; }
+  if (!CODE.includes(u.pathname)) return;
+  // Uvek najnovija verzija kad ima interneta, sačuvana kad nema ili kad je spor.
+  const net = fetch(e.request).then(async (r) => { if (r.ok) await (await caches.open(C)).put(u.pathname, r.clone()); return r; });
+  const slow = new Promise((ok) => setTimeout(ok, 3000)).then(() => caches.match(u.pathname));
+  e.respondWith(Promise.race([net.catch(() => caches.match(u.pathname)), slow]).then((r) => r || net));
   e.waitUntil(net.catch(() => {}));
 });
 addEventListener('push', (e) => {
-  const d = e.data ? e.data.json() : { title: 'Kum Duel', body: '' };
+  const d = e.data ? e.data.json() : { title: 'Kumašin Rivalry', body: '' };
   e.waitUntil(registration.showNotification(d.title, { body: d.body, icon: '/ikonica.png', tag: 'duel' }));
 });
 addEventListener('notificationclick', (e) => {
