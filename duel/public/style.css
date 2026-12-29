@@ -1,4 +1,4 @@
-/* verzija-9 */
+/* verzija-10 */
 @font-face{font-family:Bar;font-display:swap;src:url(/art/bar-latin.woff2) format("woff2");unicode-range:U+0-FF,U+131,U+2000-206F}
 @font-face{font-family:Bar;font-display:swap;src:url(/art/bar-latin-ext.woff2) format("woff2");unicode-range:U+100-2AF}
 @font-face{font-family:Pix;font-display:swap;src:url(/art/pix-latin.woff2) format("woff2");unicode-range:U+0-FF,U+131,U+2000-206F}
@@ -48,6 +48,7 @@ dialog h2{font-size:38px}dialog p{margin:10px 0 0}dialog>img{width:84px;height:a
 .rez{font-size:min(9cqw,44px);line-height:1;color:var(--gold);transform:skewX(-9deg);white-space:nowrap}
 .nag{display:flex;justify-content:center;align-items:center;gap:14px;margin:2px 0 10px}.nag img{height:46px;width:auto}.nag img:last-child{transform:scaleX(-1)}.nag b{font-size:36px;line-height:1;color:var(--ok);transform:skewX(-9deg)}
 .dva{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding-bottom:4px}.frame>small{display:block;margin:-4px 0 10px}
+.pts td:last-child{text-align:right;color:var(--gold);white-space:nowrap}.pts .uk td{color:var(--text);font-size:20px}.pts .uk td:last-child{color:var(--ok)}
 .frame{margin:0 9px;border:14px solid;border-image:url(/art/okvir.webp) 36/14px;padding:0 6px 2px;text-align:center}
 .frame h2{margin:-4px 0 6px;font-size:30px}#rows{display:flex;flex-direction:column;gap:5px;text-align:left}
 .h{border:6px solid;border-image:url(/art/red.webp) 15/6px;background:var(--row) padding-box}

@@ -1,4 +1,4 @@
-// verzija-9
+// verzija-10
 import { CORE, BONUS, R, ACH, today, num, mask, picked, score, levelAt, str, lastClosed, DUEL, RANKS, rankOf } from './game.js';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -155,7 +155,7 @@ function home(a, shut) {
   }).join(''));
 }
 // Kraj duela preko celog ekrana. SCENE su pobednici za koje postoji slika lik-<igrač>-win.webp.
-const SCENE = [1];
+const SCENE = [1, 2];
 function finale(closed) {
   const day = str(closed), now = day === S.day, d = !V.wait && V.weeks.flatMap((w) => w.days).find((x) => x.day === day && x.live), w = d && d.win;
   const on = SCENE.includes(w) && load('kraj', '') < day && (now || otv === day);
@@ -206,7 +206,12 @@ function profile(a) {
     '<section class="pan"><form id="rename"><label for="name">Ime u igri</label><input id="name" maxlength="14" autocomplete="off" required value="' + esc(a.name) + '"><button class="btn">Sačuvaj ime</button></form></section>');
 }
 function settings() {
-  html($('#set'), '<section class="pan"><h2>Kako se boduje</h2><ul>' + ['Mišići rastu 5 puta dnevno: san, doručak, ručak, večera i trening. Sutra se kreće ispočetka.', 'San od 7 ili 8 sati nosi 20 XP i diže mišiće odmah ujutru. Manje od 5 sati i 9 ili više sati ne donose ništa.', 'U ' + DUEL + ' se dan zaključuje i otključava se duel. Ko ima više XP tog dana, pobeđuje 1:0 i dobija +' + R.WIN + ' XP.', 'Dan odmora važi umesto treninga, do ' + R.REST_MAX + ' puta nedeljno.', 'Voda, koraci i ostalo su bonus XP, bez mišića.', 'Svih 5 stepeni otvara kovčeg: +' + R.CHEST + ' XP.', 'Dan sa bar ' + R.STREAK_MIN + ' XP ide u niz. Svaki sledeći dan niza nosi +5 XP više, do +' + R.STREAK_CAP + ' dnevno.', R.TRAIN_GOAL + ' treninga u nedelji: +' + R.TRAIN_XP + ' XP.', 'Ko skupi više pobeda do nedelje uveče je šampion: +' + R.CHAMP + ' XP.', 'Ko dobije više duela u mesecu je šampion meseca: +' + R.MONTH + ' XP.', 'Sav XP se skuplja zauvek i diže nivo. Nivo i rang se ne gube, a svaki sledeći nivo je 24 XP teži od prethodnog.', 'Dark Side menja samo izgled. Ne donosi ni XP ni mišiće.'].map((x) => '<li>' + x + '</li>').join('') + '</ul></section>' +
+  const pts = (it) => { const x = it.opts.filter((o) => !o.rest).map((o) => o.xp), lo = Math.min(...x), hi = Math.max(...x); return (lo < hi ? lo + ' do ' : '') + hi; };
+  const most = (l) => l.reduce((n, it) => n + Math.max(...it.opts.map((o) => o.xp)), 0), top = most(CORE) + R.CHEST, all = top + most(BONUS);
+  const tab2 = (h, rows, foot) => '<section class="pan"><h2>' + h + '</h2><table class="pts">' + rows.map((r) => '<tr' + (r[2] ? ' class="uk"' : '') + '><td>' + r[0] + '</td><td>' + r[1] + '</td></tr>').join('') + '</table><small>' + foot + '</small></section>';
+  html($('#set'), tab2('Bodovi za dan', [...CORE.map((x) => [x.name, pts(x)]), ['Dan odmora umesto treninga', CORE.at(-1).opts.find((o) => o.rest).xp], ['Svih 5 mišića: kovčeg', '+' + R.CHEST], ...BONUS.map((x) => [x.name, pts(x)]), ['Najviše u jednom danu', all, 1]], 'Prvih 5 stavki diže mišiće, ostalo je bonus. San diže mišiće samo ako je 7 ili 8 sati. Dan odmora važi do ' + R.REST_MAX + ' puta nedeljno.') +
+    '<section class="pan"><h2>Koliko je dovoljno</h2><table class="pts"><tr><td>Dan ulazi u niz</td><td>' + R.STREAK_MIN + '</td></tr><tr><td>Dobar dan</td><td>120</td></tr><tr><td>Obično dosta za pobedu</td><td>150+</td></tr></table><small>Svaki sledeći dan u nizu nosi +' + R.STREAK_STEP + ' XP više, do +' + R.STREAK_CAP + ' dnevno. Niz ne ulazi u duel.</small></section>' +
+    tab2('Nagrade', [['Dobijen duel', '+' + R.WIN], ['Šampion nedelje', '+' + R.CHAMP], ['Šampion meseca', '+' + R.MONTH], [R.TRAIN_GOAL + ' treninga u nedelji', '+' + R.TRAIN_XP]], 'Duel u ' + DUEL + ' dobija ko tog dana ima više XP. Ako je isto, nerešeno je. Nedelju i mesec dobija ko ima više dobijenih duela, a ako je isto, ko ima više XP. Sav XP diže nivo, a nivo i rang se nikad ne gube. Dark Side menja samo izgled.') +
     '<section class="pan"><button class="btn" id="out">Odjavi se sa ovog telefona</button></section>');
 }
 const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent), APP = navigator.standalone || matchMedia('(display-mode:standalone)').matches;

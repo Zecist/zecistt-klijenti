@@ -1,4 +1,4 @@
-// verzija-9
+// verzija-10
 // Pravila igre. Isti fajl koriste server i oba telefona, pa svi računaju isto.
 // XP se uvek računa iz upisanog po danima. Promena pravila zato važi i unazad, jednako za oba igrača.
 
@@ -28,9 +28,9 @@ export const R = {
   STREAK_STEP: 5,    // +5 za drugi dan u nizu, +10 za treći...
   STREAK_CAP: 35,    // ...najviše +35 dnevno
   TRAIN_GOAL: 4, TRAIN_XP: 50, // nedeljni cilj treninga
-  WIN: 30,           // dobijen dnevni duel
-  CHAMP: 100,        // šampion nedelje
-  MONTH: 250,        // šampion meseca
+  WIN: 50,           // dobijen dnevni duel
+  CHAMP: 150,        // šampion nedelje
+  MONTH: 400,        // šampion meseca
 };
 export const ACH = [
   { id: 'prvi', name: 'Prvi znoj', text: 'Prvi trening', key: 'train', need: 1, xp: 20 },
@@ -52,10 +52,10 @@ export const ACH = [
 // Rang se dobija po nivou i nikad se ne gubi. Procena je za nekoga ko igra redovno.
 export const RANKS = [
   [1, 'Kost i koža', ''],
-  [5, 'Početnik', '3 dana'],
-  [10, 'Teretanac', '9 dana'],
-  [15, 'Mrcina', '3 nedelje'],
-  [20, 'Zver', '5 nedelja'],
+  [5, 'Početnik', '2 dana'],
+  [10, 'Teretanac', 'nedelju dana'],
+  [15, 'Mrcina', '2 nedelje'],
+  [20, 'Zver', 'mesec dana'],
   [30, 'Betonac', '2 meseca'],
   [40, 'Gladijator', '4 meseca'],
   [50, 'Titan', '6 meseci'],
