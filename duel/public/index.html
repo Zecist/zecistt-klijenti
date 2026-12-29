@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="sr-Latn" data-v="verzija-6">
+<html lang="sr-Latn" data-v="verzija-7">
 <head>
 <meta charset="utf-8">
 <title>Kumašin Rivalry</title>
@@ -30,7 +30,9 @@
         <div class="man"><img id="man1" alt="" width="512" height="740"><img id="man2" alt="" width="512" height="740"></div>
         <button id="gear" data-tab="set" aria-label="Podešavanja"></button>
         <button id="bell" data-tab="set" aria-label="Obaveštenja"><i hidden>1</i></button>
-        <div class="who p1"><b></b><span></span><div class="lvl"><i></i></div></div><div class="who p2"><b></b><span></span><div class="lvl"><i></i></div></div>
+        <button class="who p1" data-tab="rank"><b></b><span></span><i class="lvl"><i></i></i></button><button class="who p2" data-tab="rank"><b></b><span></span><i class="lvl"><i></i></i></button>
+        <div class="side p1" hidden>Dark Side</div><div class="side p2" hidden>Dark Side</div>
+        <button id="seal" aria-label="Pečat: Dark Side"><img src="/art/pecat.png" alt=""></button>
         <div class="xp p1"></div><div class="xp p2"></div>
       </div>
       <section class="pan" id="champ" hidden></section>
@@ -58,6 +60,7 @@
     <button data-tab="prof"><img src="/art/profil.png" alt="">Profil</button>
   </nav>
 </div>
+<dialog id="dlg"></dialog>
 <div id="msg" role="status" hidden></div>
 </body>
 </html>

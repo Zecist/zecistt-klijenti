@@ -1,4 +1,4 @@
-/* verzija-6 */
+/* verzija-7 */
 @font-face{font-family:Bar;font-display:swap;src:url(/art/bar-latin.woff2) format("woff2");unicode-range:U+0-FF,U+131,U+2000-206F}
 @font-face{font-family:Bar;font-display:swap;src:url(/art/bar-latin-ext.woff2) format("woff2");unicode-range:U+100-2AF}
 @font-face{font-family:Pix;font-display:swap;src:url(/art/pix-latin.woff2) format("woff2");unicode-range:U+0-FF,U+131,U+2000-206F}
@@ -25,11 +25,17 @@ small{font-size:15px;color:var(--soft)}
 .man{display:grid;grid-template-columns:1fr 1fr}.man img{width:100%;height:auto;image-rendering:auto}
 #gear,#bell{position:absolute;top:0;width:13.5%;height:15.5%}#gear{left:0}#bell{right:0}
 #bell i{position:absolute;top:13%;right:17%;min-width:18px;height:18px;border-radius:9px;background:#e5201c;color:#fff;font:600 13px/18px Bar;text-align:center}
-.who{position:absolute;top:73.9%;height:12.4%;width:24.2%;display:grid;grid-template-columns:auto 1fr;align-content:space-between;gap:0 2cqw;align-items:center;white-space:nowrap}.who.p1{left:19.2%}.who.p2{left:57.7%}
+.who{text-align:left;position:absolute;top:73.9%;height:12.4%;width:24.2%;display:grid;grid-template-columns:auto 1fr;align-content:space-between;gap:0 2cqw;align-items:center;white-space:nowrap}.who.p1{left:19.2%}.who.p2{left:57.7%}
 .who b{grid-column:1/3;font-size:4.4cqw;line-height:5.4cqw;text-transform:uppercase;overflow:hidden}.who b.long{font-size:3.2cqw}.who.p2 b{text-align:right}
 .who span{font-size:3.1cqw;line-height:3.4cqw;color:var(--gold)}
 .lvl{height:2.1cqw;border-radius:1cqw;background:#1a1a2c;box-shadow:0 0 0 1px #45425f;overflow:hidden}.lvl i{display:block;height:100%;background:#86cf1f;transform-origin:left}
 .xp{position:absolute;top:89.6%;height:7.6%;width:27.5%;display:grid;place-items:center;font-size:4.2cqw;line-height:1}.xp.p1{left:14.4%}.xp.p2{left:58.6%}
+.side{position:absolute;top:66.5%;width:30%;text-align:center;font:400 6.6cqw/1 Pix,monospace;text-transform:uppercase;color:#ff3b2f;text-shadow:0 2px 0 #000,2px 0 0 #000,-2px 0 0 #000,0 -2px 0 #000}.side.p1{left:10%}.side.p2{right:10%}
+#seal{position:absolute;left:50%;top:80.5%;width:44px;height:44px;margin:-22px 0 0 -22px;display:grid;place-items:center}#seal img{width:8.8cqw;height:auto}#seal:active img{transform:scale(.92)}
+dialog{width:min(88vw,400px);border:14px solid;border-image:url(/art/okvir-duel.webp) 34/14px;background:#0f0c16 padding-box;color:var(--text);padding:10px 8px 6px;text-align:center}dialog::backdrop{background:#050207d9}
+dialog h2{font-size:38px}dialog p{margin:10px 0 0}dialog>img{width:84px;height:auto;margin:0 auto 10px}dialog .btn{margin-top:14px}dialog .btn+.btn{margin-top:10px}
+.evil h2{color:#ff3b2f}.btn.evil{background:#a3171a;color:#fff}.btn.gold{background:var(--gold);color:#23130a}
+.rk{display:grid;grid-template-columns:52px 1fr auto;gap:0 10px;align-items:center;background:var(--row);padding:9px 10px;color:var(--soft)}.rk b,.rk em{font-style:normal}.rk.ok b{color:var(--gold)}.rk.ok em{color:var(--gold)}.rk small{grid-column:2/4}.rk .me,.rk .foe{color:var(--c)}
 .frame{margin:0 9px;border:14px solid;border-image:url(/art/okvir.webp) 36/14px;padding:0 6px 2px;text-align:center}
 .frame h2{margin:-4px 0 6px;font-size:30px}#rows{display:flex;flex-direction:column;gap:5px;text-align:left}
 .h{border:6px solid;border-image:url(/art/red.webp) 15/6px;background:var(--row) padding-box}

@@ -1,4 +1,4 @@
-// verzija-6
+// verzija-7
 // Pravila igre. Isti fajl koriste server i oba telefona, pa svi računaju isto.
 // XP se uvek računa iz upisanog po danima. Promena pravila zato važi i unazad, jednako za oba igrača.
 
@@ -28,7 +28,9 @@ export const R = {
   STREAK_STEP: 5,    // +5 za drugi dan u nizu, +10 za treći...
   STREAK_CAP: 35,    // ...najviše +35 dnevno
   TRAIN_GOAL: 4, TRAIN_XP: 50, // nedeljni cilj treninga
+  WIN: 30,           // dobijen dnevni duel
   CHAMP: 100,        // šampion nedelje
+  MONTH: 250,        // šampion meseca
 };
 export const ACH = [
   { id: 'prvi', name: 'Prvi znoj', text: 'Prvi trening', key: 'train', need: 1, xp: 20 },
@@ -46,6 +48,21 @@ export const ACH = [
   { id: 'k1', name: 'Šampion', text: 'Osvojena nedelja', key: 'titles', need: 1, xp: 50 },
   { id: 'k5', name: 'Dinastija', text: '5 osvojenih nedelja', key: 'titles', need: 5, xp: 200 },
 ];
+
+// Rang se dobija po nivou i nikad se ne gubi. Procena je za nekoga ko igra redovno.
+export const RANKS = [
+  [1, 'Kost i koža', ''],
+  [5, 'Početnik', '3 dana'],
+  [10, 'Teretanac', '9 dana'],
+  [15, 'Mrcina', '3 nedelje'],
+  [20, 'Zver', '5 nedelja'],
+  [30, 'Betonac', '2 meseca'],
+  [40, 'Gladijator', '4 meseca'],
+  [50, 'Titan', '6 meseci'],
+  [70, 'Legenda', 'godinu dana'],
+  [100, 'Besmrtni', '2 godine'],
+];
+export const rankOf = (l) => RANKS.findLastIndex((r) => l >= r[0]);
 
 export const num = (day) => Math.round(Date.parse(day + 'T00:00:00Z') / 864e5);
 export const str = (n) => new Date(n * 864e5).toISOString().slice(0, 10);
@@ -76,12 +93,15 @@ export function dayBase(done, restOk = true) {
   return d;
 }
 
+const champ = (w) => { const d = w.pts[0] - w.pts[1] || w.xp[0] - w.xp[1]; return d > 0 ? 1 : d < 0 ? 2 : 0; };
+const lastOf = (key) => { const [y, m] = key.split('-').map(Number); return num(str(Date.UTC(y, m, 0) / 864e5)); };
+
 // rows: [igrač, dan, upisano][]
 export function score(rows, day, closed = num(day) - 1) {
   const now = num(day), ids = [1, 2];
   const by = ids.map((id) => new Map(rows.filter((r) => r[0] === id && r[2]).map((r) => [num(r[1]), r[2]])));
   const firsts = by.map((m) => Math.min(...m.keys(), Infinity));
-  const P = ids.map((id) => ({ id, xp: 0, days: new Map(), train: 0, meals: 0, sleep: 0, chests: 0, best: 0, dayWins: 0, titles: 0, weekTrain: 0, restLeft: R.REST_MAX }));
+  const P = ids.map((id) => ({ id, xp: 0, days: new Map(), train: 0, meals: 0, sleep: 0, chests: 0, best: 0, dayWins: 0, titles: 0, moons: 0, weekTrain: 0, restLeft: R.REST_MAX }));
 
   P.forEach((p, i) => {
     let run = 0, rests = 0, trains = 0;
@@ -104,24 +124,36 @@ export function score(rows, day, closed = num(day) - 1) {
   });
 
   // Duel nedelje: bod za svaki dobijen dan. Počinje kad obojica krenu.
-  const start = Math.max(...firsts), weeks = [];
+  const start = Math.max(...firsts), weeks = [], months = [];
   if (start !== Infinity) {
     for (let mon = monday(start); mon <= now; mon += 7) {
       const w = { mon: str(mon), done: mon + 6 <= closed, pts: [0, 0], xp: [0, 0], days: [], champ: 0 };
       for (let n = mon; n < mon + 7; n++) {
         const own = P.map((p) => p.days.get(n)?.own || 0), live = n >= start && n <= now;
         const win = n >= start && n <= closed && own[0] !== own[1] ? (own[0] > own[1] ? 1 : 2) : 0;
-        if (win) { w.pts[win - 1]++; P[win - 1].dayWins++; }
+        if (win) { w.pts[win - 1]++; P[win - 1].dayWins++; P[win - 1].xp += R.WIN; }
+        if (live) {
+          const key = str(n).slice(0, 7);
+          let mo = months.at(-1);
+          if (mo?.key !== key) months.push(mo = { key, done: lastOf(key) <= closed, pts: [0, 0], xp: [0, 0], champ: 0 });
+          if (win) mo.pts[win - 1]++;
+          mo.xp[0] += own[0]; mo.xp[1] += own[1];
+        }
         if (live) { w.xp[0] += own[0]; w.xp[1] += own[1]; }
         w.days.push({ day: str(n), own, win, live });
       }
       if (w.done) {
-        const diff = w.pts[0] - w.pts[1] || w.xp[0] - w.xp[1];
-        w.champ = diff > 0 ? 1 : diff < 0 ? 2 : 0;
+        w.champ = champ(w);
         if (w.champ) { P[w.champ - 1].titles++; P[w.champ - 1].xp += R.CHAMP; }
       }
       weeks.push(w);
     }
+  }
+
+  // Duel meseca: isto pravilo, pobede pa XP.
+  for (const mo of months) {
+    if (mo.done) mo.champ = champ(mo);
+    if (mo.champ) { P[mo.champ - 1].moons++; P[mo.champ - 1].xp += R.MONTH; }
   }
 
   for (const p of P) {
@@ -129,5 +161,5 @@ export function score(rows, day, closed = num(day) - 1) {
     p.xp += ACH.reduce((n, a, i) => n + (p.ach[i].ok ? a.xp : 0), 0);
     p.level = level(p.xp);
   }
-  return { players: P, weeks, week: weeks.at(-1) || null };
+  return { players: P, weeks, week: weeks.at(-1) || null, months, month: months.at(-1) || null };
 }

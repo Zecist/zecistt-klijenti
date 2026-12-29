@@ -13,12 +13,12 @@ async function whoIs(req, env) {
   if (!CODE.test(code)) return null;
   const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(code.replace('-', '')));
   const hash = [...new Uint8Array(h)].map((b) => b.toString(16).padStart(2, '0')).join('');
-  return env.DB.prepare('SELECT id, name FROM players WHERE code_hash = ?').bind(hash).first();
+  return env.DB.prepare('SELECT id, name, dark FROM players WHERE code_hash = ?').bind(hash).first();
 }
 
 async function state(env, me) {
   const [ps, rows, subs] = await env.DB.batch([
-    env.DB.prepare('SELECT id, name FROM players ORDER BY id'),
+    env.DB.prepare('SELECT id, name, dark FROM players ORDER BY id'),
     env.DB.prepare('SELECT player, day, done FROM days ORDER BY day'),
     env.DB.prepare('SELECT COUNT(*) AS n FROM subs WHERE player = ?').bind(me.id),
   ]);
@@ -60,6 +60,16 @@ async function rename(env, me, b) {
   return json(await state(env, me));
 }
 
+// Dark Side menja samo izgled. XP i dueli ostaju isti.
+async function darkSide(env, ctx, origin, me, b) {
+  if (typeof b.on !== 'boolean') return json({ error: 'Probaj ponovo.' }, 422);
+  if (b.on !== !!me.dark) {
+    await env.DB.prepare('UPDATE players SET dark = ? WHERE id = ?').bind(b.on ? today() : null, me.id).run();
+    if (b.on) ctx.waitUntil(notify(env, origin, 3 - me.id, { title: me.name + ' je na Dark Side 😈', body: 'Pečat se probudio. Uđi i vidi demonsku formu.' }));
+  }
+  return json(await state(env, me));
+}
+
 async function subscribe(env, ctx, origin, me, b) {
   const ok = pushHostOk(b.endpoint) && /^[\w-]{80,100}=*$/.test(b.keys?.p256dh) && /^[\w-]{20,30}=*$/.test(b.keys?.auth);
   if (!ok) return json({ error: 'Telefon nije dao ispravnu adresu za notifikacije.' }, 422);
@@ -78,6 +88,7 @@ async function api(req, env, ctx, url) {
   const b = (await req.json().catch(() => null)) || {};
   if (path === 'check') return check(env, ctx, url.origin, me, b);
   if (path === 'name') return rename(env, me, b);
+  if (path === 'dark') return darkSide(env, ctx, url.origin, me, b);
   if (path === 'push') return subscribe(env, ctx, url.origin, me, b);
   return json({ error: 'Ne postoji.' }, 404);
 }
