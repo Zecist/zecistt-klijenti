@@ -4,7 +4,7 @@
   "compatibility_date": "2026-12-29",
   "workers_dev": true,
   "assets": { "directory": "public", "binding": "ASSETS", "run_worker_first": ["/", "/api/*", "/manifest.webmanifest"] },
-  "triggers": { "crons": ["0 21,22 * * *"] },
+  "triggers": { "crons": ["30 21,22 * * *"] },
   "observability": { "enabled": true, "traces": { "enabled": true } },
   // Tajna: VAPID_JWK (ključ za notifikacije). Nikad ne ide u ovaj projekat, on je javan.
   "d1_databases": [{ "binding": "DB", "database_name": "kum-duel", "database_id": "a6c23cb9-ef56-4a2e-9152-5198a70542f4" }]

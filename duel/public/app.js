@@ -1,11 +1,10 @@
-import { CORE, BONUS, R, ACH, today, num, mask, picked, score, levelAt, str, lastClosed } from './game.js';
+import { CORE, BONUS, R, ACH, today, num, mask, picked, score, levelAt, str, lastClosed, DUEL } from './game.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"]/g, (x) => '&#' + x.charCodeAt(0) + ';');
 const OK = '<svg viewBox="0 0 8 8" fill="currentColor" aria-hidden="true"><path d="M0 4h1v1h1v1h1V5h1V4h1V3h1V2h1V1h1v2H7v1H6v1H5v1H4v1H3v1H2V7H1V6H0z"/></svg>';
 // Male ikonice crtane tačku po tačku.
 const GRID = {
-  san: ['....yyyy....', '..yyYYy.....', '.yYYy.......', '.yYy......w.', 'yYYy........', 'yYYy...w....', 'yYYy........', 'yYYYy.....y.', '.yYYYy...yy.', '.yYYYYyyyY..', '..yyYYYYyy..', '....yyyy....'],
   slatkisi: ['..rrrrrr....', '.r.ppPp.rr..', 'r.pPwwPp.rr.', 'rpPwppwPrr.r', 'rpPwpPprr.pr', 'rpPPwprrPppr', 'rppPprrpPpPr', 'r.pprrPwPp.r', 'r.prrwwPp.r.', '.rrrppp.br..', '..rrrrrrb...', '.........bb.'],
   istezanje: ['.......ss...', '......ssss..', '......ssss..', '.s.....ss...', '..ss..rr....', '....srrr....', '.....rrrs...', '....bbb..s..', '...bb.bb..s.', '.sss...sb...', 's.......ss..', '.........sss'],
 };
@@ -13,7 +12,7 @@ const INKS = { y: '#ffc73c', Y: '#ffe9a3', w: '#ffffff', b: '#8a5a3a', r: '#e539
 const icon = (n) => (GRID[n] ? '<svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">' + GRID[n].map((row, y) => [...row].map((ch, x) => (ch === '.' ? '' : '<path fill="' + INKS[ch] + '" d="M' + x + ' ' + y + 'h1v1h-1z"/>')).join('')).join('') + '</svg>' : '<img src="/art/' + n + '.png" alt="">');
 
 /* ---------- podaci ---------- */
-let code = '', S = null, V = null, Q = [], busy = false, tab = 'home';
+let code = '', S = null, V = null, Q = [], busy = false, tab = 'home', open = '';
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem('duel-' + k)) ?? d; } catch { return d; } };
 const save = (k, v) => { try { localStorage.setItem('duel-' + k, JSON.stringify(v)); } catch { /* privatni režim */ } };
 let msgT;
@@ -88,101 +87,126 @@ function render() {
   $('#app').hidden = false; document.body.classList.toggle('flip', S.me === 2);
   document.querySelectorAll('.tab').forEach((x) => { x.hidden = x.id !== 't-' + tab; });
   document.querySelectorAll('nav button').forEach((x) => (x.dataset.tab === tab ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current')));
-  [[a, 'me'], [b, 'foe']].forEach(([p, c]) => {
-    const el = $('.chip.' + c), n = $('b', el), t = p.today;
-    n.textContent = p.name; n.classList.toggle('long', p.name.length > 9); 
-    const im = $('.man.' + c + ' img'), src = pic(p.id, t.ups), turn = (p.id === 1) !== (c === 'me'), f = $('.face', el); // prvi je nacrtan da gleda desno, drugi levo
+  $('#top').hidden = tab === 'home';
+  S.players.forEach((q, i) => { // Željko je uvek levo, kao na slici
+    const p = V.players[i], c = '.p' + p.id, el = $('.who' + c), n = $('b', el), im = $('#man' + p.id), src = pic(p.id, p.today.ups);
     if (im.getAttribute('src') !== src) im.src = src;
-    im.alt = p.name + ', mišići ' + t.ups + ' od 5'; im.style.transform = (turn ? 'scaleX(-1) ' : '') + 'scale(' + (SLIKE > 1 ? 1 : 1 + t.ups * 0.02) + ')';
-    f.style.backgroundImage = 'url(' + pic(p.id, 0) + ')'; f.classList.toggle('flipx', turn);
-    $('span', el).textContent = 'LV. ' + p.level;
-    $('.bar i', el).style.transform = 'scaleX(' + (p.xp - levelAt(p.level)) / (levelAt(p.level + 1) - levelAt(p.level)) + ')';
-    html($('.plate.' + c), '<div class="pips" role="img" aria-label="Mišići danas: ' + t.ups + ' od 5">' + CORE.map((_, i) => '<i class="' + (i < t.ups ? 'on' : '') + '"></i>').join('') + '</div>' + t.own + ' XP');
+    im.alt = q.name + ', mišići danas ' + p.today.ups + ' od 5';
+    n.textContent = q.name; n.classList.toggle('long', q.name.length > 9); $('span', el).textContent = 'LV. ' + p.level;
+    $('.lvl i', el).style.transform = 'scaleX(' + (p.xp - levelAt(p.level)) / (levelAt(p.level + 1) - levelAt(p.level)) + ')';
+    $('.xp' + c).textContent = fmt(p.xp) + ' XP';
   });
-
-  fight(a, b, closed);
-  $('#today').classList.toggle('shut', shut);
+  home(a, shut);
+  duelBox(closed);
+  document.body.classList.toggle('shut', shut);
   const t = a.today, diff = t.own - b.today.own, left = CORE.length - t.ups;
   html($('#lead'), '<h2>Mišići danas ' + t.ups + '/5</h2><p>' + (shut ? 'Dan je zaključen. Novi kreće u ponoć.' : !picked(CORE[0], a.done) ? 'Prvo upiši san: on određuje ko dan kreće jači.' : diff > 0 ? 'Vodiš danas za ' + diff + ' XP.' : diff < 0 ? esc(b.name) + ' danas vodi za ' + -diff + ' XP.' : 'Danas je nerešeno.') + '</p>');
   html($('#core'), CORE.map((x) => item(x, a, b)).join(''));
   html($('#bonus'), BONUS.map((x) => item(x, a, b)).join(''));
-  $('#queued').textContent = Q.length ? 'Sačuvano u telefonu. Šalje se čim bude interneta.' : ''; $('#queued').hidden = !Q.length;
   html($('#chest'), '<img src="/art/kovceg.png" alt="" width="198" height="126"><div><h2>Nagrada dana</h2><p>' + (left ? 'Još ' + left + ' do 5/5 i kovčega: +' + R.CHEST + ' XP' : 'Kovčeg je tvoj! +' + R.CHEST + ' XP') + '</p>' + bar(t.ups / 5) + '</div>');
   html($('#sum'), [['Upisano danas', t.base], ['Kovčeg', t.chest], [a.streak ? 'Niz: ' + a.streak + '. dan' : 'Niz', t.streak], ['Danas ukupno', t.total]].map((x) => '<div><span>' + x[0] + '</span><span>' + (x[1] ? '+' : '') + x[1] + '</span></div>').join(''));
 
   const last = V.weeks.filter((w) => w.done).pop(), ch = $('#champ'), show = last && last.champ && load('sampion', '') < last.mon;
   ch.hidden = !show;
   if (show) html(ch, '<h2>Šampion nedelje: ' + esc(S.players[last.champ - 1].name) + '</h2><p>Konačno ' + last.pts[last.champ - 1] + ' : ' + last.pts[2 - last.champ] + '. Pobedniku +' + R.CHAMP + ' XP, a novi duel je već počeo.</p><button class="btn" data-champ="' + last.mon + '">Idemo dalje</button>');
-  if (tab === 'duel') duel(a, b);
+  if (tab === 'rank') ranking(a, b);
+  if (tab === 'prof') profile(a);
   if (tab === 'ach') html($('#t-ach'), '<section class="pan"><h2>Dostignuća</h2><p>Otključano: ti ' + a.ach.filter((x) => x.ok).length + ', ' + esc(b.name) + ' ' + b.ach.filter((x) => x.ok).length + ', od ' + ACH.length + '.</p><div class="list">' + ACH.map((x, i) => {
     const m = a.ach[i]; return '<div class="a' + (m.ok ? ' ok' : '') + '"><img src="/art/orden.png" alt=""><b>' + x.name + '</b><em>+' + x.xp + ' XP</em><small>' + x.text + (m.ok ? '. Otključano' : ': ' + m.have + '/' + x.need) + (b.ach[i].ok ? '. ' + esc(b.name) + ' ima' : '') + '</small>' + (m.ok ? '' : bar(m.have / x.need)) + '</div>'; }).join('') + '</div></section>');
-  if (tab === 'set') settings(a);
+  if (tab === 'set') settings();
   tip();
 
   const got = a.ach.filter((x) => x.ok).map((x) => x.id), old = load('dost', null), n = old && got.find((x) => !old.includes(x));
   if (n) { const x = ACH.find((y) => y.id === n); say('Dostignuće: ' + x.name + ', +' + x.xp + ' XP'); }
   if (!old || got.join() !== old.join()) save('dost', got);
 }
-// Fajt za poslednji zaključen dan. Rezultat se vidi tek kad se klikne.
-function fight(a, b, closed) {
-  const day = str(closed), d = V.weeks.flatMap((w) => w.days).find((x) => x.day === day && x.live), now = day === S.day, seen = load('fajt', '') >= day;
-  const i = S.me - 1, w = V.week, el = $('#fight'), who = d && d.win ? (d.win === a.id ? a : b) : null, res = d && [+(who === a), +(who === b)];
-  $('#tally').textContent = w ? w.pts[i] + ' : ' + w.pts[1 - i] : '';
-  if (d && !seen) $('#tally').textContent = '';
-  $('.man.me').classList.toggle('lost', !!(now && seen && who === b)); $('.man.foe').classList.toggle('lost', !!(now && seen && who === a));
-  if (d && !seen) html(el, '<button class="go" data-k="go" data-fight="' + day + '">FIGHT<small>' + (now ? 'Otključano! Ko je danas jači?' : 'Sinoćni fajt te čeka') + '</small></button>');
-  else if (d && now) html(el, '<div class="res"><h2>' + (who ? 'Pobednik: ' + esc(who.name) : 'Nerešeno') + '</h2><b>' + res.join(' : ') + '</b><small>' + d.own[i] + ' XP protiv ' + d.own[1 - i] + ' XP</small></div>');
-  else html(el, '<button class="go" disabled>FIGHT<small>' + (now ? 'Kreće kad obojica nešto upišete' : 'Otključava se u 23:00') + '</small></button>' + (d ? '<small>Sinoć: ' + (who ? esc(who.name) + ' 1 : 0' : 'nerešeno') + '</small>' : ''));
+// Pet dnevnih izazova na početnoj. Trening se štiklira jednim dodirom, ostali otvaraju izbor.
+const all = [...CORE, ...BONUS], by = (id) => all.find((x) => x.id === id), MEALS = ['dorucak', 'rucak', 'vecera'];
+const opt = (it, o, a, label) => '<button data-k="h' + o.bit + '" data-bit="' + o.bit + '" data-item="' + it.id + '" aria-pressed="' + (picked(it, a.done) === o) + '">' + (label || o.label) + '<small>+' + o.xp + ' XP</small></button>';
+function home(a, shut) {
+  const g = (id) => picked(by(id), a.done), meals = MEALS.filter(g).length, tr = g('trening');
+  const rows = [
+    ['trening', 'Trening', tr && !tr.rest, tr && 'Odmor', 40],
+    ['obrok', '3 proteinska obroka', meals === 3, meals && meals + '/3', 45, () => MEALS.map((m) => opt(by(m), by(m).opts[0], a, by(m).name)).join('')],
+    ['voda', 'Voda (3L)', g('voda')?.label === '3L', g('voda') && parseInt(g('voda').label) + '/3', 15],
+    ['san', 'San (8h)', g('san')?.label === '8h+', g('san') && g('san').label.replace('h', '') + '/8', 25],
+    ['koraci', 'Koraci (10.000)', g('koraci')?.xp >= 15, g('koraci')?.label, 15],
+  ];
+  html($('#rows'), rows.map(([id, name, ok, part, xp, pick]) => {
+    const single = id === 'trening', on = open === id && !shut;
+    return '<div class="h"><button class="hr" data-k="r' + id + '" ' + (single ? 'data-bit="' + CORE.at(-1).opts[0].bit + '" data-item="trening" aria-pressed="' + !!ok + '"' : 'data-open="' + id + '" aria-expanded="' + on + '"') + '><img src="/art/' + id + '.png" alt=""><span>' + name + '</span>' +
+      (ok ? '<img src="/art/ok.png" alt="urađeno">' : part ? '<span class="pill">' + esc(part) + '</span>' : '<em>+' + xp + ' XP</em>') + '</button>' +
+      (on ? '<div class="seg" role="group" aria-label="' + name + '">' + (pick ? pick() : by(id).opts.map((o) => opt(by(id), o, a)).join('')) + '</div>' : '') + '</div>';
+  }).join(''));
 }
-function duel(a, b) {
+// Duel za poslednji zaključen dan. Rezultat se vidi tek kad se klikne.
+function duelBox(closed) {
+  const day = str(closed), d = V.weeks.flatMap((w) => w.days).find((x) => x.day === day && x.live), now = day === S.day, seen = load('fajt', '') >= day, wait = !!d && !seen;
+  const N = S.players.map((p) => esc(p.name)), res = d && (d.win ? N[d.win - 1] + ' ' + (d.win === 1 ? '1 : 0' : '0 : 1') : 'Nerešeno'), T = V.players.map((p) => p.today.own);
+  const box = (h, b, s) => '<img src="/art/zastave.png" alt="" width="250" height="166"><span><h2>' + h + '</h2><b>' + b + '</b><small>' + s + '</small></span>';
+  html($('#duel'), wait ? '<button class="duel" data-k="go" data-fight="' + day + '">' + box('Duel', '<i>Otključan!</i>', (now ? 'Klikni i vidi ko je danas pobedio.' : 'Sinoćni duel te čeka. Klikni i vidi ko je pobedio.')) + '</button>'
+    : '<div class="duel">' + (now && d ? box(d.win ? 'Pobednik' : 'Duel', '<i>' + res + '</i>', 'XP dana: ' + d.own.join(' : '))
+      : now ? box('Duel', 'Danas bez duela', 'Kreće kad obojica nešto upišete.')
+        : box('Duel', 'Otključava se u <i>' + DUEL + '</i>', T[0] + T[1] || !d ? (T[0] + T[1] ? 'Danas: ' + N[0] + ' ' + T[0] + ', ' + N[1] + ' ' + T[1] + ' XP' : 'Poređenje XP dana i proglašenje pobednika.') : 'Sinoć: ' + res)) + '</div>');
+  V.wait = wait;
+}
+function ranking(a, b) {
   const i = S.me - 1, j = 1 - i, w = V.week, left = w ? num(w.mon) + 6 - num(S.day) : 0;
   const th = '<tr><th></th><th class="me">' + esc(a.name) + '</th><th class="foe">' + esc(b.name) + '</th></tr>', win = (id) => (id === a.id ? 'w me' : 'w foe');
   let h = '<section class="pan"><h2>Duel nedelje</h2>';
   if (!w) h += '<p>Počinje čim obojica nešto upišete.</p>';
   else {
     h += '<div class="vs"><b class="me">' + w.pts[i] + '</b><span>' + (left ? 'Još ' + left + (left === 1 ? ' dan' : ' dana') : 'Poslednji dan') + '<br>Šampion dobija +' + R.CHAMP + ' XP</span><b class="foe">' + w.pts[j] + '</b></div><table>' + th +
-      w.days.map((d, n) => '<tr class="' + (d.day === S.day ? 'now' : '') + '"><td>' + WD[n] + (d.day === S.day ? ', danas' : '') + '</td><td class="' + (d.win === a.id ? win(a.id) : '') + '">' + (d.live ? d.own[i] : '') + '</td><td class="' + (d.win === b.id ? win(b.id) : '') + '">' + (d.live ? d.own[j] : '') + '</td></tr>').join('') + '</table><small>Ko ima više XP u danu, dobija bod. Današnji dan se broji u 23h.</small>';
+      w.days.map((d, n) => '<tr class="' + (d.day === S.day ? 'now' : '') + '"><td>' + WD[n] + (d.day === S.day ? ', danas' : '') + '</td><td class="' + (d.win === a.id ? win(a.id) : '') + '">' + (d.live ? d.own[i] : '') + '</td><td class="' + (d.win === b.id ? win(b.id) : '') + '">' + (d.live ? d.own[j] : '') + '</td></tr>').join('') + '</table><small>Ko ima više XP u danu, dobija bod. Današnji dan se broji u ' + DUEL + '.</small>';
   }
   h += '</section><section class="pan"><h2>Cilj nedelje</h2><p>' + (a.weekTrain >= R.TRAIN_GOAL ? 'Ispunjeno! +' + R.TRAIN_XP + ' XP' : R.TRAIN_GOAL + ' treninga za +' + R.TRAIN_XP + ' XP') + '. Ti ' + a.weekTrain + ', ' + esc(b.name) + ' ' + b.weekTrain + '.</p>' + bar(a.weekTrain / R.TRAIN_GOAL) + '</section>';
   const row = (n, k) => '<tr><td>' + n + '</td><td class="' + (a[k] > b[k] ? win(a.id) : '') + '">' + fmt(a[k]) + '</td><td class="' + (b[k] > a[k] ? win(b.id) : '') + '">' + fmt(b[k]) + '</td></tr>';
   h += '<section class="pan"><h2>Rang</h2><table>' + th + '<tr><td>Titula</td><td>' + rank(a.level) + '</td><td>' + rank(b.level) + '</td></tr>' + row('Nivo', 'level') + row('Ukupno XP', 'xp') + row('Osvojene nedelje', 'titles') + row('Dobijeni dani', 'dayWins') + row('Dana u nizu', 'streak') + row('Najduži niz', 'best') + row('Treninzi', 'train') + '</table></section>';
   const past = V.weeks.filter((x) => x.done).slice(-8).reverse();
   if (past.length) h += '<section class="pan"><h2>Prošle nedelje</h2><table>' + th + past.map((x) => '<tr><td>' + nice(x.mon) + '</td><td class="' + (x.champ === a.id ? win(a.id) : '') + '">' + x.pts[i] + '</td><td class="' + (x.champ === b.id ? win(b.id) : '') + '">' + x.pts[j] + '</td></tr>').join('') + '</table></section>';
-  html($('#t-duel'), h);
+  html($('#t-rank'), h);
 }
-function settings(a) {
-  html($('#t-set'), '<section class="pan"><form id="rename"><label for="name">Ime u igri</label><input id="name" maxlength="14" autocomplete="off" required value="' + esc(a.name) + '"><button class="btn">Sačuvaj ime</button></form></section>' +
-    '<section class="pan"><h2>Kako se boduje</h2><ul>' + ['Mišići rastu 5 puta dnevno: san, doručak, ručak, večera i trening. Sutra se kreće ispočetka.', 'San od 7 ili 8 sati diže mišiće odmah ujutru.', 'U 23h se dan zaključuje i otključava se FIGHT. Ko ima više XP tog dana, pobeđuje 1 : 0.', 'Dan odmora važi umesto treninga, do ' + R.REST_MAX + ' puta nedeljno.', 'Voda, koraci i ostalo su bonus XP, bez mišića.', 'Svih 5 stepeni otvara kovčeg: +' + R.CHEST + ' XP.', 'Dan sa bar ' + R.STREAK_MIN + ' XP ide u niz. Svaki sledeći dan niza nosi +5 XP više, do +' + R.STREAK_CAP + ' dnevno.', R.TRAIN_GOAL + ' treninga u nedelji: +' + R.TRAIN_XP + ' XP.', 'Ko skupi više pobeda do nedelje uveče je šampion: +' + R.CHAMP + ' XP.', 'Ukupan XP diže nivo i titulu.'].map((x) => '<li>' + x + '</li>').join('') + '</ul></section>' +
+function profile(a) {
+  const next = levelAt(a.level + 1) - a.xp;
+  html($('#t-prof'), '<section class="pan"><h2>' + esc(a.name) + '</h2><p>' + rank(a.level) + ', nivo ' + a.level + '. Još ' + next + ' XP do sledećeg.</p>' + bar(1 - next / (levelAt(a.level + 1) - levelAt(a.level))) +
+    '<div class="sum">' + [['Ukupno XP', a.xp], ['Dobijeni dueli', a.dayWins], ['Osvojene nedelje', a.titles], ['Treninzi', a.train], ['Obroci', a.meals], ['Dana u nizu', a.streak]].map((x) => '<div><span>' + x[0] + '</span><span>' + fmt(x[1]) + '</span></div>').join('') + '</div></section>' +
+    '<section class="pan"><form id="rename"><label for="name">Ime u igri</label><input id="name" maxlength="14" autocomplete="off" required value="' + esc(a.name) + '"><button class="btn">Sačuvaj ime</button></form></section>');
+}
+function settings() {
+  html($('#set'), '<section class="pan"><h2>Kako se boduje</h2><ul>' + ['Mišići rastu 5 puta dnevno: san, doručak, ručak, večera i trening. Sutra se kreće ispočetka.', 'San od 7 ili 8 sati diže mišiće odmah ujutru.', 'U ' + DUEL + ' se dan zaključuje i otključava se duel. Ko ima više XP tog dana, pobeđuje 1:0.', 'Dan odmora važi umesto treninga, do ' + R.REST_MAX + ' puta nedeljno.', 'Voda, koraci i ostalo su bonus XP, bez mišića.', 'Svih 5 stepeni otvara kovčeg: +' + R.CHEST + ' XP.', 'Dan sa bar ' + R.STREAK_MIN + ' XP ide u niz. Svaki sledeći dan niza nosi +5 XP više, do +' + R.STREAK_CAP + ' dnevno.', R.TRAIN_GOAL + ' treninga u nedelji: +' + R.TRAIN_XP + ' XP.', 'Ko skupi više pobeda do nedelje uveče je šampion: +' + R.CHAMP + ' XP.', 'Ukupan XP diže nivo i titulu.'].map((x) => '<li>' + x + '</li>').join('') + '</ul></section>' +
     '<section class="pan"><button class="btn" id="out">Odjavi se sa ovog telefona</button></section>');
 }
 const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent), APP = navigator.standalone || matchMedia('(display-mode:standalone)').matches;
 function tip() {
   const can = 'PushManager' in window && 'Notification' in window, on = can && Notification.permission === 'granted' && S.push && load('push', 0);
-  let txt = '', btn = false;
-  if (IOS && !APP) txt = 'Za pravu aplikaciju: Share, pa Add to Home Screen. Notifikacije rade tek kad je otvoriš sa početnog ekrana.';
-  else if (can && Notification.permission === 'denied') txt = 'Notifikacije su isključene u podešavanjima telefona.';
-  else if (can && !on) { txt = 'Uključi notifikacije, da znaš kad ' + V.foe.name + ' stigne do 5/5 i kad se otključa fajt.'; btn = true; }
-  $('#tip').hidden = !txt; $('#tip p').textContent = txt; $('#pushon').hidden = !btn;
+  let txt = 'Ovaj telefon ne podržava obaveštenja.', btn = false;
+  if (on) txt = 'Uključena su. Javljamo kad ' + V.foe.name + ' stigne do 5/5 i kad se otključa duel.';
+  else if (IOS && !APP) txt = 'Prvo dodaj igru na početni ekran: Share, pa Add to Home Screen. Otvori je odatle i ovde uključi obaveštenja.';
+  else if (can && Notification.permission === 'denied') txt = 'Isključena su u podešavanjima telefona.';
+  else if (can) { txt = 'Javićemo ti kad ' + V.foe.name + ' stigne do 5/5 i kad se otključa duel.'; btn = true; }
+  $('#tip').textContent = txt; $('#pushon').hidden = !btn; $('#bell i').hidden = !!on;
 }
 
 /* ---------- klikovi ---------- */
-$('nav').onclick = (e) => { const b = e.target.closest('button'); if (b) { tab = b.dataset.tab; render(); scrollTo(0, 0); } };
-$('#today').onclick = (e) => {
-  const el = e.target.closest('[data-bit]'); if (!el || el.disabled) return;
+$('#app').onclick = (e) => { const b = e.target.closest('[data-tab]'); if (b) { tab = b.dataset.tab; render(); scrollTo(0, 0); } };
+$('#rows').onclick = $('#t-all').onclick = (e) => {
+  const el = e.target.closest('[data-bit],[data-open]'); if (!el || el.disabled) return;
   if (S.day !== today()) return sync();
-  if (num(S.day) <= lastClosed()) return say('Dan je zaključen u 23h. Novi kreće u ponoć.');
-  const it = [...CORE, ...BONUS].find((x) => x.id === el.dataset.item), bit = 1 << +el.dataset.bit, on = picked(it, V.me.done)?.bit !== +el.dataset.bit;
+  if (num(S.day) <= lastClosed()) return say('Dan je zaključen u ' + DUEL + '. Novi kreće u ponoć.');
+  if (el.dataset.open) { open = open === el.dataset.open ? '' : el.dataset.open; return render(); }
+  const it = by(el.dataset.item), bit = 1 << +el.dataset.bit, on = picked(it, V.me.done)?.bit !== +el.dataset.bit;
   const was = V.me.today, q = { day: S.day, on: on ? bit : 0, off: on ? mask(it) & ~bit : mask(it) };
+  if (on && it.opts.length > 1) open = '';
   Q.push(q); save('red', Q); put(q); render();
   const is = V.me.today;
-  if (is.chest && !was.chest) say('5/5! Kovčeg otvoren, +' + (is.own - was.own) + ' XP');
-  else if (is.ups > was.ups) say('Level up mišića: ' + is.ups + '/5, +' + (is.own - was.own) + ' XP');
+  const gain = is.own - was.own;
+  if (gain > 0) say(is.chest && !was.chest ? '+' + gain + ' XP. Mišići 5/5, kovčeg je otvoren!' : '+' + gain + ' XP' + (is.ups > was.ups ? '. Mišići ' + is.ups + '/5' : '') + (navigator.onLine ? '' : '. Šalje se čim bude interneta.'));
   flush();
 };
-$('#fight').onclick = (e) => { const b = e.target.closest('[data-fight]'); if (b) { save('fajt', b.dataset.fight); render(); } };
+$('#duel').onclick = (e) => { const b = e.target.closest('[data-fight]'); if (b) { save('fajt', b.dataset.fight); render(); } };
 $('#champ').onclick = (e) => { const b = e.target.closest('button'); if (b) { save('sampion', b.dataset.champ); render(); } };
 $('#t-set').onclick = (e) => { if (e.target.id === 'out') { Object.keys(localStorage).filter((k) => k.startsWith('duel-')).forEach((k) => localStorage.removeItem(k)); location.replace('/'); } };
-$('#t-set').onsubmit = (e) => { e.preventDefault(); api('name', { name: $('#name').value }).then((s) => { take(s); say('Sačuvano.'); }, (x) => say(x.message)); };
+$('#t-prof').onsubmit = (e) => { e.preventDefault(); api('name', { name: $('#name').value }).then((s) => { take(s); say('Sačuvano.'); }, (x) => say(x.message)); };
 $('#pushon').onclick = async () => {
   const b = $('#pushon'); b.disabled = true;
   try {

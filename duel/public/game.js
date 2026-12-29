@@ -51,10 +51,10 @@ export const str = (n) => new Date(n * 864e5).toISOString().slice(0, 10);
 export const monday = (n) => n - ((n + 3) % 7);
 export const today = (now = Date.now()) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Belgrade', year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
 
-// U 23h se dan zaključuje i otključava se fajt. Vraća broj poslednjeg zaključenog dana.
-export const FIGHT_HOUR = 23;
-export const hour = (now = Date.now()) => +new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Belgrade', hour: '2-digit', hourCycle: 'h23' }).format(now);
-export const lastClosed = (now = Date.now()) => num(today(now)) - (hour(now) >= FIGHT_HOUR ? 0 : 1);
+// U 23:30 se dan zaključuje i otključava se duel. Vraća broj poslednjeg zaključenog dana.
+export const DUEL = '23:30';
+export const clock = (now = Date.now()) => new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Belgrade', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(now);
+export const lastClosed = (now = Date.now()) => num(today(now)) - (clock(now) >= DUEL ? 0 : 1);
 
 // Nivo L počinje na 12 * L * (L - 1) XP.
 export const level = (xp) => Math.floor((1 + Math.sqrt(1 + xp / 3)) / 2);

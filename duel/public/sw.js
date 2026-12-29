@@ -1,7 +1,7 @@
-const C = 'duel-3';
+const C = 'duel-4';
 const CODE = ['/', '/style.css', '/app.js', '/game.js'];
-const ART = ['logo', 'vs', 'kovceg', 'kuca', 'rang', 'orden', 'zupcanik', 'trening', 'obrok', 'voda', 'koraci'].map((n) => '/art/' + n + '.png')
-  .concat('/art/lik-1-0.webp', '/art/lik-2-0.webp', '/art/pix-latin.woff2', '/art/pix-latin-ext.woff2', '/ikonica.png');
+const ART = ['logo', 'kovceg', 'kuca', 'rang', 'mac', 'orden', 'profil', 'trening', 'obrok', 'voda', 'san', 'koraci', 'ok', 'zastave'].map((n) => '/art/' + n + '.png')
+  .concat(...['okvir', 'red', 'okvir-duel', 'okvir-nav'].map((n) => '/art/' + n + '.webp'), '/art/bar-latin.woff2', '/art/bar-latin-ext.woff2', '/art/lik-1-0.webp', '/art/lik-2-0.webp', '/art/pix-latin.woff2', '/art/pix-latin-ext.woff2', '/ikonica.png');
 addEventListener('install', (e) => e.waitUntil(caches.open(C).then((c) => c.addAll([...CODE, ...ART])).then(() => skipWaiting())));
 addEventListener('activate', (e) => e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((x) => x !== C).map((x) => caches.delete(x)))).then(() => clients.claim())));
 addEventListener('fetch', (e) => {
@@ -11,7 +11,7 @@ addEventListener('fetch', (e) => {
   if (!CODE.includes(u.pathname)) return;
   // Uvek najnovija verzija kad ima interneta, sačuvana kad nema ili kad je spor.
   const net = fetch(e.request).then(async (r) => { if (r.ok) await (await caches.open(C)).put(u.pathname, r.clone()); return r; });
-  const slow = new Promise((ok) => setTimeout(ok, 3000)).then(() => caches.match(u.pathname));
+  const slow = new Promise((ok) => setTimeout(ok, 1500)).then(() => caches.match(u.pathname));
   e.respondWith(Promise.race([net.catch(() => caches.match(u.pathname)), slow]).then((r) => r || net));
   e.waitUntil(net.catch(() => {}));
 });

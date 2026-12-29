@@ -1,5 +1,5 @@
 import { sendPush, vapidPublic, pushHostOk } from './push.js';
-import { ALL_BITS, CORE, dayBase, today, num, hour, lastClosed, FIGHT_HOUR } from '../public/game.js';
+import { ALL_BITS, CORE, dayBase, today, num, clock, lastClosed, DUEL } from '../public/game.js';
 
 const SAFE = { 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'X-Robots-Tag': 'noindex' };
 const json = (o, status = 200) => Response.json(o, { status, headers: { ...SAFE, 'Cache-Control': 'no-store' } });
@@ -40,15 +40,15 @@ async function notify(env, origin, player, message) {
 async function check(env, ctx, origin, me, b) {
   const day = today(), ok = (m) => Number.isInteger(m) && m >= 0 && !(m & ~ALL_BITS);
   if (!ok(b.on) || !ok(b.off)) return json({ error: 'Ta stavka ne postoji.' }, 422);
-  // Posle 23h rezultat više ne sme da se promeni.
-  if (b.day !== day || num(day) <= lastClosed()) return json({ error: 'Dan je zaključen u 23h, upis nije prošao.' }, 422);
+  // Posle 23:30 rezultat više ne sme da se promeni.
+  if (b.day !== day || num(day) <= lastClosed()) return json({ error: 'Dan je zaključen u 23:30, upis nije prošao.' }, 422);
   const [old, now] = await env.DB.batch([
     env.DB.prepare('SELECT done FROM days WHERE player = ? AND day = ?').bind(me.id, b.day),
     env.DB.prepare('INSERT INTO days (player, day, done) VALUES (?1, ?2, ?3) ON CONFLICT DO UPDATE SET done = (done & ~?4) | ?3 RETURNING done').bind(me.id, b.day, b.on, b.off),
   ]);
   const ups = (r) => dayBase(r.results[0]?.done || 0).ups;
   if (ups(now) === CORE.length && ups(old) < CORE.length) {
-    ctx.waitUntil(notify(env, origin, 3 - me.id, { title: me.name + ' je na 5/5 💪', body: 'Svi stepeni mišića za danas. Imaš vremena do 23h.' }));
+    ctx.waitUntil(notify(env, origin, 3 - me.id, { title: me.name + ' je na 5/5 💪', body: 'Svi stepeni mišića za danas. Imaš vremena do 23:30.' }));
   }
   return json(await state(env, me));
 }
@@ -64,7 +64,7 @@ async function subscribe(env, ctx, origin, me, b) {
   const ok = pushHostOk(b.endpoint) && /^[\w-]{80,100}=*$/.test(b.keys?.p256dh) && /^[\w-]{20,30}=*$/.test(b.keys?.auth);
   if (!ok) return json({ error: 'Telefon nije dao ispravnu adresu za notifikacije.' }, 422);
   await env.DB.prepare('INSERT OR REPLACE INTO subs (endpoint, player, p256dh, auth) VALUES (?, ?, ?, ?)').bind(b.endpoint, me.id, b.keys.p256dh, b.keys.auth).run();
-  ctx.waitUntil(notify(env, origin, me.id, { title: 'Notifikacije rade 🥊', body: 'Javljamo ti kad protivnik stigne do 5/5 i kad se otključa fajt.' }));
+  ctx.waitUntil(notify(env, origin, me.id, { title: 'Notifikacije rade 🥊', body: 'Javljamo ti kad protivnik stigne do 5/5 i kad se otključa duel.' }));
   return json(await state(env, me));
 }
 
@@ -83,11 +83,11 @@ async function api(req, env, ctx, url) {
 }
 
 export default {
-  // Raspored radi po UTC, pa se pokreće dvaput, a šalje samo kad je u Beogradu 23h.
+  // Raspored radi po UTC, pa se pokreće dvaput, a šalje samo kad je u Beogradu 23:30.
   async scheduled(event, env) {
-    if (hour(event.scheduledTime) !== FIGHT_HOUR) return;
+    if (clock(event.scheduledTime) !== DUEL) return;
     const { results } = await env.DB.prepare('SELECT 1 FROM days WHERE day = ? AND done > 0 LIMIT 1').bind(today(event.scheduledTime)).all();
-    if (results.length) await Promise.all([1, 2].map((id) => notify(env, SITE, id, { title: 'Fajt je otključan 🥊', body: 'Uđi i vidi ko je danas jači.' })));
+    if (results.length) await Promise.all([1, 2].map((id) => notify(env, SITE, id, { title: 'Duel je otključan 🥊', body: 'Uđi i vidi ko je danas jači.' })));
   },
   async fetch(req, env, ctx) {
     const url = new URL(req.url);

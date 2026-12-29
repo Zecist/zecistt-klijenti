@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" href="/ikonica.png"><link rel="icon" href="/ikonica.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Kumašin">
-<meta name="theme-color" content="#0c0a16">
+<meta name="theme-color" content="#1d1440">
 <link rel="stylesheet" href="/style.css">
 <script type="module" src="/app.js"></script>
 </head>
@@ -23,37 +23,39 @@
   </form>
 </div>
 <div id="app" hidden>
-  <header id="hud">
-    <img class="logo" src="/art/logo.png" alt="Kumašin Rivalry" width="470" height="180">
-    <div class="chip me"><i class="face"></i><div><b></b><span></span><div class="bar"><i></i></div></div></div>
-    <div class="chip foe"><i class="face"></i><div><b></b><span></span><div class="bar"><i></i></div></div></div>
-  </header>
+  <header id="top"><img src="/art/logo.png" alt="Kumašin Rivalry" width="470" height="180"></header>
   <main>
     <div class="tab" id="t-home">
       <div id="arena">
-        <div class="man me"><img alt=""></div><div class="man foe"><img alt=""></div>
-        <img id="vs" src="/art/vs.png" alt="protiv" width="163" height="162">
-        <div id="tally"></div>
-        <div class="plate me"></div><div class="plate foe"></div>
+        <div class="man"><img id="man1" alt="" width="512" height="740"><img id="man2" alt="" width="512" height="740"></div>
+        <button id="gear" data-tab="set" aria-label="Podešavanja"></button>
+        <button id="bell" data-tab="set" aria-label="Obaveštenja"><i hidden>1</i></button>
+        <div class="who p1"><b></b><span></span><div class="lvl"><i></i></div></div><div class="who p2"><b></b><span></span><div class="lvl"><i></i></div></div>
+        <div class="xp p1"></div><div class="xp p2"></div>
       </div>
-      <div id="fight" aria-live="polite"></div>
       <section class="pan" id="champ" hidden></section>
-      <div id="today">
-        <section class="pan"><div id="lead"></div><div class="list" id="core"></div><small id="queued"></small></section>
-        <section class="pan"><h2>Bonus XP</h2><div class="list" id="bonus"></div></section>
-      </div>
-      <section class="pan"><div id="chest"></div><div class="sum" id="sum"></div></section>
-      <section class="pan" id="tip" hidden><p></p><button class="btn" id="pushon">Uključi notifikacije</button></section>
+      <section class="frame"><h2>Dnevni izazovi</h2><div id="rows"></div></section>
+      <div id="duel" aria-live="polite"></div>
     </div>
-    <div class="tab" id="t-duel" hidden></div>
+    <div class="tab" id="t-rank" hidden></div>
+    <div class="tab" id="t-all" hidden>
+      <section class="pan"><div id="lead"></div><div class="list" id="core"></div></section>
+      <section class="pan"><h2>Bonus XP</h2><div class="list" id="bonus"></div></section>
+      <section class="pan"><div id="chest"></div><div class="sum" id="sum"></div></section>
+    </div>
     <div class="tab" id="t-ach" hidden></div>
-    <div class="tab" id="t-set" hidden></div>
+    <div class="tab" id="t-prof" hidden></div>
+    <div class="tab" id="t-set" hidden>
+      <section class="pan"><h2>Obaveštenja</h2><p id="tip"></p><button class="btn" id="pushon">Uključi obaveštenja</button></section>
+      <div id="set"></div>
+    </div>
   </main>
   <nav aria-label="Delovi igre">
     <button data-tab="home"><img src="/art/kuca.png" alt="">Početna</button>
-    <button data-tab="duel"><img src="/art/rang.png" alt="">Duel</button>
+    <button data-tab="rank"><img src="/art/rang.png" alt="">Rang</button>
+    <button data-tab="all"><img src="/art/mac.png" alt="">Izazovi</button>
     <button data-tab="ach"><img src="/art/orden.png" alt="">Dostignuća</button>
-    <button data-tab="set"><img src="/art/zupcanik.png" alt="">Podešavanja</button>
+    <button data-tab="prof"><img src="/art/profil.png" alt="">Profil</button>
   </nav>
 </div>
 <div id="msg" role="status" hidden></div>
