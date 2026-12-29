@@ -1,11 +1,11 @@
-// verzija-7
+// verzija-8
 // Pravila igre. Isti fajl koriste server i oba telefona, pa svi računaju isto.
 // XP se uvek računa iz upisanog po danima. Promena pravila zato važi i unazad, jednako za oba igrača.
 
 // "bit" je stalno mesto u bazi: postojećem ga ne menjaj, novom daj sledeći slobodan.
 // up: mišići rastu za jedan stepen.
 export const CORE = [
-  { id: 'san', name: 'San prošle noći', icon: 'san', opts: [{ bit: 0, label: '<6h', xp: 0 }, { bit: 1, label: '6h', xp: 10 }, { bit: 2, label: '7h', xp: 20, up: 1 }, { bit: 3, label: '8h+', xp: 25, up: 1 }] },
+  { id: 'san', name: 'San prošle noći', icon: 'san', opts: [{ bit: 20, label: '<5h', xp: 0 }, { bit: 0, label: '5h', xp: 5 }, { bit: 1, label: '6h', xp: 10 }, { bit: 2, label: '7h', xp: 20, up: 1 }, { bit: 3, label: '8h', xp: 20, up: 1 }, { bit: 21, label: '9h+', xp: 0 }] },
   { id: 'dorucak', name: 'Doručak', icon: 'obrok', opts: [{ bit: 4, xp: 15, up: 1 }] },
   { id: 'rucak', name: 'Ručak', icon: 'obrok', opts: [{ bit: 5, xp: 15, up: 1 }] },
   { id: 'vecera', name: 'Večera', icon: 'obrok', opts: [{ bit: 6, xp: 15, up: 1 }] },
@@ -13,10 +13,10 @@ export const CORE = [
 ];
 export const BONUS = [
   { id: 'voda', name: 'Voda', icon: 'voda', opts: [{ bit: 9, label: '1L', xp: 5 }, { bit: 10, label: '2L', xp: 10 }, { bit: 11, label: '3L', xp: 15 }] },
-  { id: 'koraci', name: 'Koraci', icon: 'koraci', opts: [{ bit: 12, label: '5.000', xp: 5 }, { bit: 13, label: '8.000', xp: 10 }, { bit: 14, label: '10.000', xp: 15 }, { bit: 15, label: '15.000', xp: 25 }] },
+  { id: 'koraci', name: 'Koraci', icon: 'koraci', opts: [{ bit: 12, label: '5.000', xp: 5 }, { bit: 13, label: '8.000', xp: 10 }, { bit: 14, label: '10.000', xp: 15 }, { bit: 15, label: '15.000', xp: 25 }, { bit: 19, label: '20.000+', xp: 30 }] },
   { id: 'uzina', name: 'Proteinska užina', icon: 'obrok', opts: [{ bit: 16, xp: 10 }] },
   { id: 'cisto', name: 'Bez slatkiša i alkohola', icon: 'slatkisi', opts: [{ bit: 17, xp: 15 }] },
-  { id: 'istezanje', name: 'Istezanje 10 minuta', icon: 'istezanje', opts: [{ bit: 18, xp: 10 }] },
+  { id: 'kardio', name: 'Kardio', icon: 'kardio', opts: [{ bit: 18, xp: 10 }] },
 ];
 export const ITEMS = [...CORE, ...BONUS];
 export const ALL_BITS = ITEMS.flatMap((i) => i.opts).reduce((n, o) => n | (1 << o.bit), 0);
@@ -38,7 +38,7 @@ export const ACH = [
   { id: 't50', name: 'Domaći u teretani', text: '50 treninga', key: 'train', need: 50, xp: 150 },
   { id: 't100', name: 'Gvozdeni', text: '100 treninga', key: 'train', need: 100, xp: 300 },
   { id: 'm100', name: 'Proteinska mašina', text: '100 obroka', key: 'meals', need: 100, xp: 100 },
-  { id: 's30', name: 'Spavač', text: '30 noći sa bar 7 sati sna', key: 'sleep', need: 30, xp: 75 },
+  { id: 's30', name: 'Spavač', text: '30 noći sa 7 ili 8 sati sna', key: 'sleep', need: 30, xp: 75 },
   { id: 'c1', name: 'Pun kovčeg', text: 'Svih 5 stepeni mišića u jednom danu', key: 'chests', need: 1, xp: 30 },
   { id: 'c10', name: 'Lovac na blago', text: '10 otvorenih kovčega', key: 'chests', need: 10, xp: 100 },
   { id: 'n7', name: 'Nedelja bez greške', text: '7 dana u nizu', key: 'best', need: 7, xp: 50 },

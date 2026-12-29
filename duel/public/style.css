@@ -1,4 +1,4 @@
-/* verzija-7 */
+/* verzija-8 */
 @font-face{font-family:Bar;font-display:swap;src:url(/art/bar-latin.woff2) format("woff2");unicode-range:U+0-FF,U+131,U+2000-206F}
 @font-face{font-family:Bar;font-display:swap;src:url(/art/bar-latin-ext.woff2) format("woff2");unicode-range:U+100-2AF}
 @font-face{font-family:Pix;font-display:swap;src:url(/art/pix-latin.woff2) format("woff2");unicode-range:U+0-FF,U+131,U+2000-206F}
@@ -55,6 +55,7 @@ button.duel{background:#3a120f padding-box}button.duel:active{transform:translat
 .r small.foe{display:block;line-height:1.2;margin-top:2px}.r small.has{color:var(--c)}
 .ck{width:32px;height:32px;background:#0b0913;box-shadow:inset 0 0 0 3px #6c6786;display:grid;place-items:center}.ck svg{width:20px;height:20px;display:none}.ck.on{background:var(--ok);box-shadow:none;color:#12240a}.ck.on svg{display:block}
 .seg{grid-column:1/5;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:7px;margin-top:9px}
+.seg:has(:nth-child(5)){grid-auto-flow:row;grid-template-columns:repeat(3,1fr)}
 .seg button{min-height:46px;background:#0b0913;box-shadow:inset 0 0 0 3px #6c6786;text-align:center;padding:4px 2px;line-height:1.1}.seg small{display:block;}
 .seg [aria-pressed=true]{background:var(--ok);color:#12240a;box-shadow:none}.seg [aria-pressed=true] small{color:#12240a}.seg :disabled{opacity:.5}
 #lead p{margin-top:4px}#rename{display:flex;flex-direction:column;gap:12px}#rename label{margin:0}

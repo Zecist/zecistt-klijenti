@@ -1,4 +1,4 @@
-// verzija-7
+// verzija-8
 import { CORE, BONUS, R, ACH, today, num, mask, picked, score, levelAt, str, lastClosed, DUEL, RANKS, rankOf } from './game.js';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -7,7 +7,7 @@ const OK = '<svg viewBox="0 0 8 8" fill="currentColor" aria-hidden="true"><path 
 // Male ikonice crtane tačku po tačku.
 const GRID = {
   slatkisi: ['..rrrrrr....', '.r.ppPp.rr..', 'r.pPwwPp.rr.', 'rpPwppwPrr.r', 'rpPwpPprr.pr', 'rpPPwprrPppr', 'rppPprrpPpPr', 'r.pprrPwPp.r', 'r.prrwwPp.r.', '.rrrppp.br..', '..rrrrrrb...', '.........bb.'],
-  istezanje: ['.......ss...', '......ssss..', '......ssss..', '.s.....ss...', '..ss..rr....', '....srrr....', '.....rrrs...', '....bbb..s..', '...bb.bb..s.', '.sss...sb...', 's.......ss..', '.........sss'],
+  kardio: ['............', '..rrr..rrr..', '.rwprrrrrrr.', '.rprrrrrrrr.', '.rrrrwrrrrr.', '.rrrrwrrrrr.', 'wwwrwrwrwwww', '..rrwrwwrr..', '...rrrwrr...', '....rrrr....', '.....rr.....', '............'],
 };
 const INKS = { y: '#ffc73c', Y: '#ffe9a3', w: '#ffffff', b: '#8a5a3a', r: '#e5392c', p: '#ff9ac2', P: '#d9558e', s: '#f2bd94' };
 const icon = (n) => (GRID[n] ? '<svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">' + GRID[n].map((row, y) => [...row].map((ch, x) => (ch === '.' ? '' : '<path fill="' + INKS[ch] + '" d="M' + x + ' ' + y + 'h1v1h-1z"/>')).join('')).join('') + '</svg>' : '<img src="/art/' + n + '.png" alt="">');
@@ -143,7 +143,7 @@ function home(a, shut) {
     ['trening', 'Trening', tr && !tr.rest, tr && 'Odmor', 40],
     ['obrok', '3 proteinska obroka', meals === 3, meals && meals + '/3', 45, () => MEALS.map((m) => opt(by(m), by(m).opts[0], a, by(m).name)).join('')],
     ['voda', 'Voda (3L)', g('voda')?.label === '3L', g('voda') && parseInt(g('voda').label) + '/3', 15],
-    ['san', 'San (8h)', g('san')?.label === '8h+', g('san') && g('san').label.replace('h', '') + '/8', 25],
+    ['san', 'San (7–8h)', !!g('san')?.up, g('san')?.label, 20],
     ['koraci', 'Koraci (10.000)', g('koraci')?.xp >= 15, g('koraci')?.label, 15],
   ];
   html($('#rows'), rows.map(([id, name, ok, part, xp, pick]) => {
@@ -191,7 +191,7 @@ function profile(a) {
     '<section class="pan"><form id="rename"><label for="name">Ime u igri</label><input id="name" maxlength="14" autocomplete="off" required value="' + esc(a.name) + '"><button class="btn">Sačuvaj ime</button></form></section>');
 }
 function settings() {
-  html($('#set'), '<section class="pan"><h2>Kako se boduje</h2><ul>' + ['Mišići rastu 5 puta dnevno: san, doručak, ručak, večera i trening. Sutra se kreće ispočetka.', 'San od 7 ili 8 sati diže mišiće odmah ujutru.', 'U ' + DUEL + ' se dan zaključuje i otključava se duel. Ko ima više XP tog dana, pobeđuje 1:0 i dobija +' + R.WIN + ' XP.', 'Dan odmora važi umesto treninga, do ' + R.REST_MAX + ' puta nedeljno.', 'Voda, koraci i ostalo su bonus XP, bez mišića.', 'Svih 5 stepeni otvara kovčeg: +' + R.CHEST + ' XP.', 'Dan sa bar ' + R.STREAK_MIN + ' XP ide u niz. Svaki sledeći dan niza nosi +5 XP više, do +' + R.STREAK_CAP + ' dnevno.', R.TRAIN_GOAL + ' treninga u nedelji: +' + R.TRAIN_XP + ' XP.', 'Ko skupi više pobeda do nedelje uveče je šampion: +' + R.CHAMP + ' XP.', 'Ko dobije više duela u mesecu je šampion meseca: +' + R.MONTH + ' XP.', 'Sav XP se skuplja zauvek i diže nivo. Nivo i rang se ne gube, a svaki sledeći nivo je 24 XP teži od prethodnog.', 'Dark Side menja samo izgled. Ne donosi ni XP ni mišiće.'].map((x) => '<li>' + x + '</li>').join('') + '</ul></section>' +
+  html($('#set'), '<section class="pan"><h2>Kako se boduje</h2><ul>' + ['Mišići rastu 5 puta dnevno: san, doručak, ručak, večera i trening. Sutra se kreće ispočetka.', 'San od 7 ili 8 sati nosi 20 XP i diže mišiće odmah ujutru. Manje od 5 sati i 9 ili više sati ne donose ništa.', 'U ' + DUEL + ' se dan zaključuje i otključava se duel. Ko ima više XP tog dana, pobeđuje 1:0 i dobija +' + R.WIN + ' XP.', 'Dan odmora važi umesto treninga, do ' + R.REST_MAX + ' puta nedeljno.', 'Voda, koraci i ostalo su bonus XP, bez mišića.', 'Svih 5 stepeni otvara kovčeg: +' + R.CHEST + ' XP.', 'Dan sa bar ' + R.STREAK_MIN + ' XP ide u niz. Svaki sledeći dan niza nosi +5 XP više, do +' + R.STREAK_CAP + ' dnevno.', R.TRAIN_GOAL + ' treninga u nedelji: +' + R.TRAIN_XP + ' XP.', 'Ko skupi više pobeda do nedelje uveče je šampion: +' + R.CHAMP + ' XP.', 'Ko dobije više duela u mesecu je šampion meseca: +' + R.MONTH + ' XP.', 'Sav XP se skuplja zauvek i diže nivo. Nivo i rang se ne gube, a svaki sledeći nivo je 24 XP teži od prethodnog.', 'Dark Side menja samo izgled. Ne donosi ni XP ni mišiće.'].map((x) => '<li>' + x + '</li>').join('') + '</ul></section>' +
     '<section class="pan"><button class="btn" id="out">Odjavi se sa ovog telefona</button></section>');
 }
 const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent), APP = navigator.standalone || matchMedia('(display-mode:standalone)').matches;
