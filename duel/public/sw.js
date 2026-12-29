@@ -1,8 +1,8 @@
 // Broj verzije stoji u svih pet fajlova iz CODE i ovde. Pri svakoj izmeni ga menja ../verzija.sh.
-const V = 'verzija-5', C = 'duel-' + V;
+const V = 'verzija-6', C = 'duel-' + V;
 const CODE = ['/', '/style.css', '/app.js', '/game.js'];
 const ART = ['logo', 'kovceg', 'kuca', 'rang', 'mac', 'orden', 'profil', 'trening', 'obrok', 'voda', 'san', 'koraci', 'ok', 'zastave'].map((n) => '/art/' + n + '.png')
-  .concat(...['okvir', 'red', 'okvir-duel', 'okvir-nav'].map((n) => '/art/' + n + '.webp'), '/art/bar-latin.woff2', '/art/bar-latin-ext.woff2', '/art/lik-1-0.webp', '/art/lik-2-0.webp', '/art/pix-latin.woff2', '/art/pix-latin-ext.woff2', '/ikonica.png');
+  .concat(...['okvir', 'red', 'okvir-duel', 'okvir-nav'].map((n) => '/art/' + n + '.webp'), '/art/bar-latin.woff2', '/art/bar-latin-ext.woff2', ...[1, 2].flatMap((p) => [0, 1, 2, 3].map((n) => '/art/lik-' + p + '-' + n + '.webp')), '/art/pix-latin.woff2', '/art/pix-latin-ext.woff2', '/ikonica.png');
 // Nova verzija se prima samo cela. Ako je server još usred objave, ostaje stara i pokušava se ponovo.
 addEventListener('install', (e) => e.waitUntil((async () => {
   const c = await caches.open(C), get = (p) => fetch(p, { cache: 'reload' }).then((r) => { if (!r.ok) throw new Error(p); return r; });

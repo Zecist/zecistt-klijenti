@@ -1,4 +1,4 @@
-// verzija-5
+// verzija-6
 import { CORE, BONUS, R, ACH, today, num, mask, picked, score, levelAt, str, lastClosed, DUEL } from './game.js';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -54,7 +54,7 @@ async function sync() {
 
 /* ---------- prikaz ---------- */
 // Slike likova: /art/lik-<igrač>-<broj>.webp, od najmanjih do najvećih mišića. SLIKE = koliko ih ima po igraču.
-const SLIKE = 1;
+const SLIKE = 4;
 const pic = (id, ups) => '/art/lik-' + id + '-' + Math.round((ups / CORE.length) * (SLIKE - 1)) + '.webp';
 const RANK = [[50, 'Legenda'], [35, 'Betonac'], [25, 'Zver'], [17, 'Mrcina'], [10, 'Teretanac'], [5, 'Početnik'], [1, 'Kost i koža']];
 const rank = (l) => RANK.find((r) => l >= r[0])[1];
