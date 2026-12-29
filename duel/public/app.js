@@ -1,4 +1,4 @@
-// verzija-10
+// verzija-11
 import { CORE, BONUS, R, ACH, today, num, mask, picked, score, levelAt, str, lastClosed, DUEL, RANKS, rankOf } from './game.js';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -129,7 +129,8 @@ function render() {
     if (rankOf(a.level) > rankOf(top)) setTimeout(dlg, pause, '<img src="/art/orden.png" alt=""><h2>' + rank(a.level) + '</h2><p>Novi rang! Stigao si do nivoa ' + a.level + '.' + (RANKS[rankOf(a.level) + 1] ? ' Sledeći je ' + RANKS[rankOf(a.level) + 1][1] + ' na nivou ' + RANKS[rankOf(a.level) + 1][0] + '.' : '') + '</p><button class="btn gold" data-x>Idemo dalje</button>');
     else later = 'LEVEL ' + a.level + '!';
   }
-  if (top === null || a.level > top) save('nivo', a.level);
+  // Ko tek počinje (ili kreće ispočetka) nema ranijih dana, pa se pamti i manji nivo.
+  if (top === null || a.level > top || (a.level < top && !S.rows.some((r) => r[0] === a.id && r[2] && r[1] < S.day))) save('nivo', a.level);
 
   const got = a.ach.filter((x) => x.ok).map((x) => x.id), old = load('dost', null), n = old && got.find((x) => !old.includes(x));
   if (n) { const x = ACH.find((y) => y.id === n); say('Dostignuće: ' + x.name + ', +' + x.xp + ' XP'); }
