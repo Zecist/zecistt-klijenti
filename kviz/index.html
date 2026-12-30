@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="sr-Latn"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kviz za trening</title>
+<meta name="claude:search" content="Kviz koji klijent popunjava na telefonu pre nego što dobije program treninga: cilj, iskustvo, oprema, povrede i izbor vežbi po mišićima uz animirane crteže. Na kraju se odgovori šalju treneru preko WhatsAppa. Svetloplava i cigla-crvena, krupna slova. Upitnik, anketa, fitness intake form.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#cbdcde" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#132022" media="(prefers-color-scheme:dark)">
+<link rel="icon" href="logo.png"><link rel="apple-touch-icon" href="logo.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#cbdcde,#132022);--card:light-dark(#fff,#1d2e31);--ink:light-dark(#101718,#eaf2f3);--soft:light-dark(#45585b,#a5babd);--line:light-dark(#b3c8cb,#34494d);--red:light-dark(#9a4f4f,#b05c5c);--redtext:light-dark(#8a4040,#eba3a3);--topo:light-dark(#bacdd0,#1b2c2f);--field:light-dark(#f1f6f7,#132022)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Barlow,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2{font-family:Anton,Impact,sans-serif;font-weight:400;line-height:1.12;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,8vw,46px)}h1:focus{outline:0}h2{font-size:24px}p{margin:0}
+button,input,select,textarea,.go{font:inherit;color:inherit}
+button,.go{cursor:pointer;min-height:48px;border-radius:12px;padding:10px 18px;font-weight:600;background:var(--card);border:1px solid var(--line);touch-action:manipulation}
+.go{display:block;width:100%;min-height:56px;font-size:19px;text-align:center;text-decoration:none;background:var(--red);border-color:var(--red);color:#fff;line-height:34px}
+.go[aria-disabled=true],.go:disabled{opacity:.5;cursor:default}
+.link{background:none;border:0;padding:8px 0;color:var(--redtext);text-decoration:underline;text-underline-offset:3px}
+input,select,textarea{width:100%;min-height:50px;font-size:17px;border:1px solid var(--line);border-radius:12px;background:var(--field);padding:10px 13px}
+label{display:grid;gap:5px;font-weight:600}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.topo{position:fixed;inset:0;width:100%;height:100%;fill:none;stroke:var(--topo);stroke-width:3;z-index:-1}
+main{max-width:720px;margin:auto;padding:0 16px 24px;min-height:100dvh;display:flex;flex-direction:column}
+header{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px;padding:14px 0 22px}
+header img{height:46px;display:block;background:#cbdcde;border-radius:10px;padding:3px 7px}
+.bar{height:10px;border-radius:9px;background:var(--card);overflow:hidden}.bar i{display:block;height:100%;background:var(--red);border-radius:9px;transition:width .3s}
+.back{padding:8px 14px}.soft{color:var(--soft)}
+.muscle{display:inline-block;background:var(--red);color:#fff;border-radius:8px;padding:3px 11px;font-weight:600;margin-bottom:10px}
+.head{display:grid;gap:8px;margin-bottom:20px}.head .muscle{justify-self:start;margin:0}
+.opts{display:grid;gap:10px}.opts.two{grid-template-columns:repeat(2,minmax(0,1fr))}.opts.days{grid-template-columns:repeat(auto-fit,minmax(92px,1fr))}
+.o{display:flex;align-items:center;gap:13px;text-align:left;min-height:60px;padding:12px 16px;font-size:18px;line-height:1.25}
+.o small{display:block;font-size:15px;font-weight:500;color:var(--soft);margin-top:2px}
+.o::before,.ex b::before{content:"";flex:none;width:22px;height:22px;border:2px solid var(--line);border-radius:50%}
+.many .o::before,.many .ex b::before{border-radius:6px}
+[aria-pressed=true].o,[aria-pressed=true].ex{border-color:var(--red);box-shadow:inset 0 0 0 2px var(--red)}
+[aria-pressed=true].o::before,[aria-pressed=true].ex b::before{border-color:var(--red);background:var(--red) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='%23fff' stroke-width='3'%3E%3Cpath d='M3 9.5l4 4 8-9'/%3E%3C/svg%3E") center/16px no-repeat}
+.exs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ex{display:flex;flex-direction:column;padding:0;overflow:hidden;text-align:left;border-radius:16px;font-weight:500;font-size:15px;line-height:1.35}
+.ex b{display:flex;gap:9px;align-items:center;font-size:17px;line-height:1.2;padding:11px 12px 5px;min-height:52px}.ex>span:last-child{padding:0 12px 13px;color:var(--soft)}
+.pic{display:block;width:100%;aspect-ratio:360/390;background:#e3edee 0 0/600% 100% no-repeat;animation:mv 3.4s infinite step-end}
+@keyframes mv{0%{background-position:0 0}22%{background-position:20% 0}26%{background-position:40% 0}30%{background-position:60% 0}34%{background-position:80% 0}38%{background-position:100% 0}66%{background-position:80% 0}72%{background-position:60% 0}78%{background-position:40% 0}84%{background-position:20% 0}90%,100%{background-position:0 0}}
+.hero{display:grid;gap:18px}.hero .pic{border-radius:18px;max-width:420px;max-height:52dvh;margin:auto;width:min(100%,calc(52dvh*.923))}
+@media(min-width:640px){.hero{grid-template-columns:1fr 1fr;align-items:center}.exs.n3{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.form .w{grid-column:1/-1}
+.foot{position:sticky;bottom:0;margin-top:auto;padding:18px 0 max(10px,env(safe-area-inset-bottom));display:grid;gap:4px;background:linear-gradient(transparent,var(--bg) 16px)}
+.foot.end{position:static;margin-top:0;background:none}@media(min-width:640px){.foot.st{margin-top:12px}}
+.err{color:var(--redtext);font-weight:600;min-height:1.5em}.err:empty{display:none}
+.sum{background:var(--card);border-radius:16px;padding:4px 16px;margin:0}.sum div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;padding:10px 0;align-items:center}.sum div+div{border-top:1px solid var(--line)}
+.sum dt{color:var(--soft);font-size:15px}.sum dd{margin:0;font-weight:600;grid-column:1;overflow-wrap:anywhere}.sum button{grid-column:2;grid-row:1/3;min-height:44px;padding:6px 0 6px 8px;font-size:15px}
+.chk{display:flex;gap:12px;align-items:flex-start;font-weight:500;background:var(--card);border-radius:12px;padding:14px 16px}.chk input{width:26px;min-height:26px;flex:none;accent-color:var(--red);margin:0}
+.stack{display:grid;gap:14px}textarea{resize:vertical}
+@media(max-width:350px){.form,.exs{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.pic{background-position:100% 0}}
+</style></head><body>
+<svg class="topo" viewBox="0 0 800 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M-20 90C90 60 130 190 60 260S-10 330-20 340M-20 420C120 400 230 300 180 170S210 20 220-20M-20 500C190 480 320 360 280 200S330 40 330-20M-20 590C260 520 430 440 400 280S470 90 440-20M820 60C700 30 590 80 620 180S760 230 820 210M820 280C640 300 520 330 560 440S700 560 820 540M820 620C620 650 440 520 350 590S190 740 180 820M820 720C640 750 470 640 400 690S290 780 290 820M660 420C690 380 780 390 780 440S650 480 660 420"/></svg>
+<main id="app"></main>
+<script src="pitanja.js"></script>
+<script>
+{
+const app=document.getElementById("app"),$=i=>document.getElementById(i),KEY="zecistt-kviz-1";
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const hash=()=>location.hash.slice(1);let A={},at="",timer,ret=false;
+try{const j=JSON.parse(localStorage.getItem(KEY));if(j?.A){A=j.A;at=j.at||""}}catch{}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({A,at}))}catch{}};
+const arr=v=>v==null?[]:Array.isArray(v)?v:[v];
+
+/* ---------- Koraci zavise od odgovora ---------- */
+const has=n=>{if(A.gde=="Teretana")return true;const g=arr(A.oprema);return n.split("").every(c=>c=="t"||g.includes(EQ[c]))};
+const steps=()=>{const out=[];for(const p of PITANJA){if(p.when&&!p.when(A))continue;
+  if(p.t!="vezbe"){out.push(p);continue}
+  for(const v of VEZBE){const o=v.o.filter(x=>has(x[2]));if(o.length)out.push({...v,t:"ex",o,q:v.q,naziv:v.m==v.q?v.m:v.m+", "+v.q.toLowerCase()})}}return out};
+const val=p=>{const v=arr(A[p.id]);if(p.t=="ex"){const ok=v.filter(i=>i=="?"||p.o.some(x=>x[0]==i));return ok}return v};
+const filled=p=>p.t=="form"?!p.f.some(bad):p.t=="intro"||p.opt||p.t=="kraj"||val(p).length>0;
+const bad=f=>{const v=String(A[f.id]??"").trim();if(!v)return f.opt?"":"Popuni: "+f.l.toLowerCase();if(f.min){const n=+v.replace(",",".");if(!(n>=f.min&&n<=f.max))return`${f.l}: upiši broj od ${f.min} do ${f.max}`}return""};
+const text=p=>p.t=="form"?p.f.filter(f=>A[f.id]).map(f=>f.l+": "+A[f.id]+(f.u?" "+f.u:"")).join(", "):p.t=="text"?String(A[p.id]||"").trim():val(p).map(v=>p.t!="ex"?v:v=="?"?"trener bira":p.o.find(x=>x[0]==v)[1]).join(", ");
+const poruka=()=>"KVIZ ZA TRENING\n"+steps().filter(p=>p.t!="intro"&&p.t!="kraj"&&text(p)).map(p=>(p.t=="form"&&p.id=="osnovno"?"":p.naziv+": ")+text(p)).join("\n")+(+A.god<18?"\nMaloletna osoba, roditelj zna: "+(A.rod?"da":"ne"):"");
+
+/* ---------- Prikaz ---------- */
+const pic=(id,l)=>`<span class="pic" role="img" aria-label="${esc(l)}" style="background-image:url(slike/${id}.webp)"></span>`;
+const O=(v,on,l,d,c="o")=>`<button type="button" class="${c}" data-v="${esc(v)}" aria-pressed="${on}"><span>${esc(l)}${d?`<small>${esc(d)}</small>`:""}</span></button>`;
+function body(p){const v=val(p);
+ if(p.t=="one"||p.t=="many")return`<div class="opts ${p.t} ${p.k||""}">${p.o.map(o=>{const[a,d]=Array.isArray(o)?o:[o];return O(a,v.includes(a),a,d)}).join("")}</div>`;
+ if(p.t=="ex")return`<div class="exs ${p.max>1?"many":""} ${p.o.length%3==0?"n3":""}">${p.o.map(o=>`<button type="button" class="ex" data-v="${o[0]}" aria-pressed="${v.includes(o[0])}">${pic(o[0],"Kako se radi: "+o[1])}<b>${esc(o[1])}</b><span>${esc(o[3])}</span></button>`).join("")}</div><div class="opts" style="margin-top:12px">${O("?",v.includes("?"),"Svejedno mi je, izaberi ti")}</div>`;
+ if(p.t=="form")return`<div class="form">${p.f.map(f=>`<label for="f-${f.id}" class="${f.w?"w":""}">${esc(f.l)}${f.u?" ("+f.u+")":""}${f.o?`<select id="f-${f.id}" data-f="${f.id}"><option value="">Izaberi</option>${f.o.map(o=>`<option ${A[f.id]==o?"selected":""}>${o}</option>`).join("")}</select>`:`<input id="f-${f.id}" data-f="${f.id}" ${f.min?'inputmode="decimal"':`autocomplete="${f.ac||"off"}"`} maxlength="60" value="${esc(A[f.id])}">`}</label>`).join("")}</div>`;
+ if(p.t=="text")return`<label for="t-${p.id}">${esc(p.l||"Tvoj odgovor")}<textarea id="t-${p.id}" data-f="${p.id}" rows="5" maxlength="500" placeholder="${esc(p.ph||"")}">${esc(A[p.id])}</textarea></label>`;
+ const mal=+A.god<18;
+ return`<div class="stack"><dl class="sum">${steps().filter(q=>q.t!="intro"&&q.t!="kraj").map(q=>`<div><dt>${esc(q.naziv)}</dt><dd>${esc(text(q)||"–")}</dd><button type="button" class="link" data-go="${q.id}" aria-label="Izmeni: ${esc(q.naziv)}">Izmeni</button></div>`).join("")}</dl>
+ ${mal?`<label class="chk" for="c-rod"><input type="checkbox" id="c-rod" data-c="rod" ${A.rod?"checked":""}><span>Imam manje od 18 godina i roditelj zna da šaljem ovo.</span></label>`:""}
+ <label class="chk" for="c-ok"><input type="checkbox" id="c-ok" data-c="ok" ${A.ok?"checked":""}><span>Slažem se da trener koristi ove podatke, uključujući zdravstvene, samo da mi napravi program.</span></label></div>`}
+const ready=()=>A.ok&&(!(+A.god<18)||A.rod);
+function foot(p,last){
+ if(p.t=="intro")return`<button type="button" class="go" data-next>${Object.keys(A).length?"Nastavi kviz":"Kreni"}</button>${Object.keys(A).length?`<button type="button" class="link" data-reset>Obriši odgovore i počni ispočetka</button>`:""}`;
+ if(p.t=="kraj")return`<p class="err" id="err" role="alert"></p><a class="go" id="wa" target="_blank" rel="noopener" aria-disabled="${!ready()}" ${ready()?`href="${wa()}"`:'role="link" tabindex="0"'}>Pošalji preko WhatsAppa</a><button type="button" class="link" data-copy>Kopiraj odgovore, pa ih pošalji gde hoćeš</button>`;
+ return`<p class="err" id="err" role="alert"></p><button type="button" class="go" data-next>${p.opt&&!text(p)?"Preskoči":"Dalje"}</button>`}
+const wa=()=>`https://wa.me/${TEL}?text=${encodeURIComponent(poruka())}`;
+function render(){const L=steps(),i=L.findIndex(p=>p.id==at),p=L[i];clearTimeout(timer);
+ if(p.t=="intro")app.innerHTML=`<header><img src="logo.png" alt="Zecistt"></header><div class="hero"><div class="stack"><h1 tabindex="-1">${esc(p.q)}</h1><p>${esc(p.h)}</p></div>${pic("ben","Bench press šipkom")}</div><div class="foot st">${foot(p)}</div>`;
+ else app.innerHTML=`<header><button type="button" class="back" data-back>Nazad</button><div class="bar" role="progressbar" aria-label="Napredak" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(i/(L.length-1)*100)}"><i style="width:${i/(L.length-1)*100}%"></i></div><img src="logo.png" alt="Zecistt"></header>
+ <div class="head">${p.m&&p.m!=p.q?`<span class="muscle">${esc(p.m)}</span>`:""}<h1 tabindex="-1">${esc(p.q)}</h1>${p.h||p.t=="ex"?`<p class="soft">${esc(p.h||(p.max>1?`Izaberi do ${p.max} vežbe.`:"Izaberi jednu vežbu."))}</p>`:""}</div>${body(p)}<div class="foot ${p.t=="kraj"?"end":""}">${foot(p)}</div>`;
+ const n=L[i+1];if(n?.t=="ex")n.o.forEach(o=>new Image().src=`slike/${o[0]}.webp`)}
+function show(id,push=true){at=id;if(id=="kraj")ret=false;save();if(push&&location.hash!="#"+id)history.pushState(null,"","#"+id);else if(hash()&&hash()!=id)history.replaceState(null,"","#"+id);render();scrollTo(0,0);app.querySelector("h1")?.focus({preventScroll:true})}
+// ne može da se preskoči pitanje koje mora da se popuni
+function route(id,push){const L=steps(),i=L.findIndex(p=>p.id==id);if(i<0)return show(L[0].id,push);const g=L.slice(0,i).find(p=>!filled(p));show(g?g.id:id,push)}
+function next(){const L=steps(),i=L.findIndex(p=>p.id==at),p=L[i];
+ if(!filled(p)){$("err").textContent=p.t=="form"?p.f.map(bad).find(Boolean):p.t=="ex"?"Izaberi vežbu ili dodirni „Svejedno mi je”.":"Izaberi odgovor.";return}
+ if(ret)route("kraj",true);else show(L[i+1].id)}
+function pick(p,v){let a=val(p);const none=p.none||"?",m=p.t=="many"||p.max>1;
+ if(!m){A[p.id]=[v];save();mark(p);clearTimeout(timer);const was=at;timer=setTimeout(()=>at==was&&next(),280);return}
+ if(a.includes(v))a=a.filter(x=>x!=v);else if(v==none)a=[v];else{a=a.filter(x=>x!=none);if(p.max&&a.length>=p.max){$("err").textContent=`Možeš najviše ${p.max}. Prvo skini jedan izbor.`;return}a.push(v)}
+ A[p.id]=a;save();$("err").textContent="";mark(p)}
+const mark=p=>{const v=val(p);app.querySelectorAll("[data-v]").forEach(b=>b.setAttribute("aria-pressed",v.includes(b.dataset.v)));lab(p)};
+const lab=p=>{const b=app.querySelector(".foot .go[data-next]");if(b&&p.opt)b.textContent=text(p)?"Dalje":"Preskoči"};
+const need=()=>{$("err").textContent="Prvo štikliraj saglasnost iznad."};
+app.addEventListener("click",e=>{const b=e.target.closest("button,a");if(!b)return;const d=b.dataset,p=steps().find(q=>q.id==at);
+ if("v"in d)pick(p,d.v);else if("next"in d)next();else if("go"in d){show(d.go);ret=true}
+ else if("back"in d){if(ret)return route("kraj",true);const L=steps(),i=L.findIndex(q=>q.id==at);show(L[Math.max(0,i-1)].id)}
+ else if("reset"in d){if(!d.sure){d.sure=1;b.textContent="Sigurno? Dodirni još jednom da obrišeš";return}A={};show("start")}
+ else if("copy"in d){if(!ready())return need();navigator.clipboard.writeText(poruka()).then(()=>b.textContent="Kopirano, sada nalepi u poruku treneru",()=>{b.insertAdjacentHTML("afterend",`<textarea id="txt" rows="6" readonly aria-label="Tvoji odgovori">${esc(poruka())}</textarea>`);$("txt").select();b.textContent="Označi tekst i kopiraj ga"})}
+ else if(b.id=="wa"&&!ready()){e.preventDefault();need()}});
+app.addEventListener("input",e=>{const f=e.target.dataset.f;if(!f)return;A[f]=e.target.value;save();if($("err"))$("err").textContent="";lab(steps().find(q=>q.id==at))});
+app.addEventListener("change",e=>{const c=e.target.dataset.c;if(!c)return;A[c]=e.target.checked;save();$("err").textContent="";const w=$("wa");w.setAttribute("aria-disabled",!ready());if(ready())w.href=wa();else w.removeAttribute("href")});
+app.addEventListener("keydown",e=>{if(e.key=="Enter"&&e.target.tagName=="INPUT"&&e.target.type!="checkbox"){e.preventDefault();next()}});
+addEventListener("popstate",()=>route(hash()||"start",false));addEventListener("hashchange",()=>{if(hash()!=at)route(hash()||"start",false)});
+route(hash()||(at&&at!="start"?at:"start"),false);
+}
+</script></body></html>
