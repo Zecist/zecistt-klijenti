@@ -1,4 +1,4 @@
-// verzija-13
+// verzija-14
 // Pravila igre. Isti fajl koriste server i oba telefona, pa svi računaju isto.
 // XP se uvek računa iz upisanog po danima. Promena pravila zato važi i unazad, jednako za oba igrača.
 
@@ -18,12 +18,21 @@ export const BONUS = [
   { id: 'cisto', name: 'Bez slatkiša i alkohola', icon: 'slatkisi', opts: [{ bit: 17, xp: 15 }] },
   { id: 'kardio', name: 'Kardio', icon: 'kardio', opts: [{ bit: 18, xp: 10 }] },
 ];
-export const ITEMS = [...CORE, ...BONUS];
+// Obavezni suplementi. Svaki nosi po malo, a svih 5 u danu još R.SUPP.
+export const SUPP = [
+  { id: 'omega', name: 'Omega-3', icon: 'omega', opts: [{ bit: 22, xp: 3 }] },
+  { id: 'cink', name: 'Cink', icon: 'cink', opts: [{ bit: 23, xp: 3 }] },
+  { id: 'magnezijum', name: 'Magnezijum', icon: 'magnezijum', opts: [{ bit: 24, xp: 3 }] },
+  { id: 'd3', name: 'D3', icon: 'd3', opts: [{ bit: 25, xp: 3 }] },
+  { id: 'kreatin', name: 'Kreatin', icon: 'kreatin', opts: [{ bit: 26, xp: 3 }] },
+];
+export const ITEMS = [...CORE, ...BONUS, ...SUPP];
 export const ALL_BITS = ITEMS.flatMap((i) => i.opts).reduce((n, o) => n | (1 << o.bit), 0);
 export const mask = (item) => item.opts.reduce((n, o) => n | (1 << o.bit), 0);
 export const R = {
   REST_MAX: 2,       // dana odmora nedeljno
   CHEST: 35,         // svih 5 stepeni mišića u danu: kovčeg
+  SUPP: 5,           // svih 5 suplemenata u danu
   STREAK_MIN: 100,   // XP u danu da bi dan ušao u niz
   STREAK_STEP: 5,    // +5 za drugi dan u nizu, +10 za treći...
   STREAK_CAP: 35,    // ...najviše +35 dnevno
@@ -39,6 +48,7 @@ export const ACH = [
   { id: 't100', name: 'Gvozdeni', text: '100 treninga', key: 'train', need: 100, xp: 300 },
   { id: 'm100', name: 'Proteinska mašina', text: '100 obroka', key: 'meals', need: 100, xp: 100 },
   { id: 's30', name: 'Spavač', text: '30 noći sa 7 ili 8 sati sna', key: 'sleep', need: 30, xp: 75 },
+  { id: 'sup30', name: 'Hodajuća apoteka', text: '30 dana sa svih 5 suplemenata', key: 'supps', need: 30, xp: 75 },
   { id: 'c1', name: 'Pun kovčeg', text: 'Svih 5 stepeni mišića u jednom danu', key: 'chests', need: 1, xp: 30 },
   { id: 'c10', name: 'Lovac na blago', text: '10 otvorenih kovčega', key: 'chests', need: 10, xp: 100 },
   { id: 'n7', name: 'Nedelja bez greške', text: '7 dana u nizu', key: 'best', need: 7, xp: 50 },
@@ -57,10 +67,10 @@ export const RANKS = [
   [15, 'Mrcina', '2 nedelje'],
   [20, 'Zver', 'mesec dana'],
   [30, 'Betonac', '2 meseca'],
-  [40, 'Gladijator', '4 meseca'],
-  [50, 'Titan', '6 meseci'],
-  [70, 'Legenda', 'godinu dana'],
-  [100, 'Besmrtni', '2 godine'],
+  [40, 'Gladijator', 'preko 3 meseca'],
+  [50, 'Titan', '5 meseci'],
+  [70, 'Legenda', '10 meseci'],
+  [100, 'Besmrtni', 'skoro 2 godine'],
 ];
 export const rankOf = (l) => RANKS.findLastIndex((r) => l >= r[0]);
 
@@ -88,6 +98,8 @@ export function dayBase(done, restOk = true) {
     d.base += o.xp; d.ups += o.up || 0;
     if (item.id === 'trening') d[o.rest ? 'rest' : 'train'] = true;
   }
+  d.supp = SUPP.filter((i) => picked(i, done)).length;
+  if (d.supp === SUPP.length) d.base += R.SUPP;
   d.chest = d.ups === CORE.length ? R.CHEST : 0;
   d.own = d.base + d.chest; // o dobijenom danu odlučuje samo ovo
   return d;
@@ -101,7 +113,7 @@ export function score(rows, day, closed = num(day) - 1) {
   const now = num(day), ids = [1, 2];
   const by = ids.map((id) => new Map(rows.filter((r) => r[0] === id && r[2]).map((r) => [num(r[1]), r[2]])));
   const firsts = by.map((m) => Math.min(...m.keys(), Infinity));
-  const P = ids.map((id) => ({ id, xp: 0, days: new Map(), train: 0, meals: 0, sleep: 0, chests: 0, best: 0, dayWins: 0, titles: 0, moons: 0, weekTrain: 0, restLeft: R.REST_MAX }));
+  const P = ids.map((id) => ({ id, xp: 0, days: new Map(), train: 0, meals: 0, sleep: 0, supps: 0, chests: 0, best: 0, dayWins: 0, titles: 0, moons: 0, weekTrain: 0, restLeft: R.REST_MAX }));
 
   P.forEach((p, i) => {
     let run = 0, rests = 0, trains = 0;
@@ -114,6 +126,7 @@ export function score(rows, day, closed = num(day) - 1) {
       if (d.train) { p.train++; if (++trains === R.TRAIN_GOAL) p.xp += R.TRAIN_XP; }
       p.meals += [4, 5, 6, 16].filter((b) => done & (1 << b)).length;
       if (picked(CORE[0], done)?.up) p.sleep++;
+      if (d.supp === SUPP.length) p.supps++;
       if (d.chest) p.chests++;
       p.best = Math.max(p.best, run); p.xp += d.total;
       p.days.set(n, d);

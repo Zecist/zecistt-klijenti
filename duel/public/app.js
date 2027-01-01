@@ -1,5 +1,5 @@
-// verzija-13
-import { CORE, BONUS, R, ACH, today, num, mask, picked, score, levelAt, str, lastClosed, DUEL, RANKS, rankOf } from './game.js';
+// verzija-14
+import { CORE, BONUS, SUPP, R, ACH, today, num, mask, picked, score, levelAt, str, lastClosed, DUEL, RANKS, rankOf } from './game.js';
 import { makeGym } from './gym.js';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -10,7 +10,10 @@ const GRID = {
   slatkisi: ['..rrrrrr....', '.r.ppPp.rr..', 'r.pPwwPp.rr.', 'rpPwppwPrr.r', 'rpPwpPprr.pr', 'rpPPwprrPppr', 'rppPprrpPpPr', 'r.pprrPwPp.r', 'r.prrwwPp.r.', '.rrrppp.br..', '..rrrrrrb...', '.........bb.'],
   kardio: ['............', '..rrr..rrr..', '.rwprrrrrrr.', '.rprrrrrrrr.', '.rrrrwrrrrr.', '.rrrrwrrrrr.', 'wwwrwrwrwwww', '..rrwrwwrr..', '...rrrwrr...', '....rrrr....', '.....rr.....', '............'],
 };
-const INKS = { y: '#ffc73c', Y: '#ffe9a3', w: '#ffffff', b: '#8a5a3a', r: '#e5392c', p: '#ff9ac2', P: '#d9558e', s: '#f2bd94' };
+// Kapsula za suplemente, svaki u svojoj boji.
+const KAP = ['............', '.......ooo..', '......ooooo.', '.....owooooo', '....owoooooo', '...wwwoooooo', '..wwwwwoooo.', '.wwwwwwwoo..', '.wwwwwwww...', '.wwwwwww....', '..wwwww.....', '...www......'];
+for (const [n, c] of [['omega', 'y'], ['cink', 'g'], ['magnezijum', 'v'], ['d3', 'n'], ['kreatin', 'l'], ['suplementi', 'r']]) GRID[n] = KAP.map((x) => x.replaceAll('o', c));
+const INKS = { g: '#8fb4c9', v: '#a06be0', n: '#ff9a3c', l: '#4fa3ff', y: '#ffc73c', Y: '#ffe9a3', w: '#ffffff', b: '#8a5a3a', r: '#e5392c', p: '#ff9ac2', P: '#d9558e', s: '#f2bd94' };
 const icon = (n) => (GRID[n] ? '<svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">' + GRID[n].map((row, y) => [...row].map((ch, x) => (ch === '.' ? '' : '<path fill="' + INKS[ch] + '" d="M' + x + ' ' + y + 'h1v1h-1z"/>')).join('')).join('') + '</svg>' : '<img src="/art/' + n + '.png" alt="">');
 
 /* ---------- podaci ---------- */
@@ -114,6 +117,7 @@ function render() {
   html($('#lead'), '<h2>Mišići danas ' + t.ups + '/5</h2><p>' + (shut ? 'Dan je zaključen. Novi kreće u ponoć.' : !picked(CORE[0], a.done) ? 'Prvo upiši san: on određuje ko dan kreće jači.' : diff > 0 ? 'Vodiš danas za ' + diff + ' XP.' : diff < 0 ? esc(b.name) + ' danas vodi za ' + -diff + ' XP.' : 'Danas je nerešeno.') + '</p>');
   html($('#core'), CORE.map((x) => item(x, a, b)).join(''));
   html($('#bonus'), BONUS.map((x) => item(x, a, b)).join(''));
+  html($('#supp'), '<h2>Suplementi ' + t.supp + '/' + SUPP.length + '</h2><p>' + (t.supp === SUPP.length ? 'Svih ' + SUPP.length + ' popijeno. Bonus je tvoj: +' + R.SUPP + ' XP' : 'Obavezno svaki dan. Za svih ' + SUPP.length + ' još +' + R.SUPP + ' XP.') + '</p><div class="list">' + SUPP.map((x) => item(x, a, b)).join('') + '</div>');
   html($('#chest'), '<img src="/art/kovceg.png" alt="" width="198" height="126"><div><h2>Nagrada dana</h2><p>' + (left ? 'Još ' + left + ' do 5/5 i kovčega: +' + R.CHEST + ' XP' : 'Kovčeg je tvoj! +' + R.CHEST + ' XP') + '</p>' + bar(t.ups / 5) + '</div>');
   html($('#sum'), [['Upisano danas', t.base], ['Kovčeg', t.chest], [a.streak ? 'Niz: ' + a.streak + '. dan' : 'Niz', t.streak], ['Danas ukupno', t.total]].map((x) => '<div><span>' + x[0] + '</span><span>' + (x[1] ? '+' : '') + x[1] + '</span></div>').join(''));
 
@@ -139,21 +143,23 @@ function render() {
   if (n) { const x = ACH.find((y) => y.id === n); say('Dostignuće: ' + x.name + ', +' + x.xp + ' XP'); }
   if (!old || got.join() !== old.join()) save('dost', got);
 }
-// Pet dnevnih izazova na početnoj. Trening se štiklira jednim dodirom, ostali otvaraju izbor.
-const all = [...CORE, ...BONUS], by = (id) => all.find((x) => x.id === id), MEALS = ['dorucak', 'rucak', 'vecera'];
+// Dnevni izazovi na početnoj. Trening se štiklira jednim dodirom, ostali otvaraju izbor.
+const all = [...CORE, ...BONUS, ...SUPP], by = (id) => all.find((x) => x.id === id), MEALS = ['dorucak', 'rucak', 'vecera'];
+const most = (l) => l.reduce((n, it) => n + Math.max(...it.opts.map((o) => o.xp)), 0);
 const opt = (it, o, a, label) => '<button data-k="h' + o.bit + '" data-bit="' + o.bit + '" data-item="' + it.id + '" aria-pressed="' + (picked(it, a.done) === o) + '">' + (label || o.label) + '<small>+' + o.xp + ' XP</small></button>';
 function home(a, shut) {
-  const g = (id) => picked(by(id), a.done), meals = MEALS.filter(g).length, tr = g('trening');
+  const g = (id) => picked(by(id), a.done), meals = MEALS.filter(g).length, tr = g('trening'), sup = a.today.supp;
   const rows = [
     ['trening', 'Trening', tr && !tr.rest, tr && 'Odmor', 40],
     ['obrok', '3 proteinska obroka', meals === 3, meals && meals + '/3', 45, () => MEALS.map((m) => opt(by(m), by(m).opts[0], a, by(m).name)).join('')],
     ['voda', 'Voda (3L)', g('voda')?.label === '3L', g('voda') && parseInt(g('voda').label) + '/3', 15],
     ['san', 'San (7–8h)', !!g('san')?.up, g('san')?.label, 20],
     ['koraci', 'Koraci (10.000)', g('koraci')?.xp >= 15, g('koraci')?.label, 15],
+    ['suplementi', '5 suplemenata', sup === SUPP.length, sup && sup + '/' + SUPP.length, most(SUPP) + R.SUPP, () => SUPP.map((m) => opt(m, m.opts[0], a, m.name)).join('')],
   ];
   html($('#rows'), rows.map(([id, name, ok, part, xp, pick]) => {
     const single = id === 'trening', on = open === id && !shut;
-    return '<div class="h"><button class="hr" data-k="r' + id + '" ' + (single ? 'data-bit="' + CORE.at(-1).opts[0].bit + '" data-item="trening" aria-pressed="' + !!ok + '"' : 'data-open="' + id + '" aria-expanded="' + on + '"') + '><img src="/art/' + id + '.png" alt=""><span>' + name + '</span>' +
+    return '<div class="h"><button class="hr" data-k="r' + id + '" ' + (single ? 'data-bit="' + CORE.at(-1).opts[0].bit + '" data-item="trening" aria-pressed="' + !!ok + '"' : 'data-open="' + id + '" aria-expanded="' + on + '"') + '>' + icon(id) + '<span>' + name + '</span>' +
       (ok ? '<img src="/art/ok.png" alt="urađeno">' : part ? '<span class="pill">' + esc(part) + '</span>' : '<em>+' + xp + ' XP</em>') + '</button>' +
       (on ? '<div class="seg" role="group" aria-label="' + name + '">' + (pick ? pick() : by(id).opts.map((o) => opt(by(id), o, a)).join('')) + '</div>' : '') + '</div>';
   }).join(''));
@@ -189,7 +195,7 @@ function ranking(a, b) {
   let h = '<section class="pan"><h2>Ukupan skor</h2>' + big([a.dayWins, b.dayWins, 'dobijenih duela']) + '<table>' + th + (mo ? '<tr><td>' + MES[+mo.key.slice(5) - 1][0].toUpperCase() + MES[+mo.key.slice(5) - 1].slice(1) + '</td><td>' + mo.pts[i] + '</td><td>' + mo.pts[j] + '</td></tr>' : '') + (w ? '<tr><td>Ova nedelja</td><td>' + w.pts[i] + '</td><td>' + w.pts[j] + '</td></tr>' : '') + '</table><small>Dobijen duel nosi +' + R.WIN + ' XP, nedelja +' + R.CHAMP + ' XP, a mesec +' + R.MONTH + ' XP.</small></section>' +
     '<section class="pan"><h2>Rangovi</h2><p>Ti: nivo ' + a.level + ', ' + rank(a.level) + '. ' + esc(b.name) + ': nivo ' + b.level + ', ' + rank(b.level) + '.</p><div class="list">' + RANKS.map((r, n) => {
       const here = [a, b].filter((p) => rankOf(p.level) === n).map((p) => '<span class="' + (p === a ? 'me' : 'foe') + '">' + esc(p.name) + '</span>').join(', ');
-      return '<div class="rk' + (a.level >= r[0] ? ' ok' : '') + '"><em>LV ' + r[0] + '</em><b>' + r[1] + '</b><span>' + fmt(levelAt(r[0])) + ' XP</span>' + (here ? '<small>' + here + '</small>' : a.level < r[0] && r[2] ? '<small>oko ' + r[2] + ' redovne igre</small>' : '') + '</div>';
+      return '<div class="rk' + (a.level >= r[0] ? ' ok' : '') + '"><em>LV ' + r[0] + '</em><b>' + r[1] + '</b><span>' + fmt(levelAt(r[0])) + ' XP</span>' + (here ? '<small>' + here + '</small>' : a.level < r[0] && r[2] ? '<small>' + (/^(preko|skoro)/.test(r[2]) ? '' : 'oko ') + r[2] + ' redovne igre</small>' : '') + '</div>';
     }).join('') + '</div></section><section class="pan"><h2>Duel nedelje</h2>';
   if (!w) h += '<p>Počinje čim obojica nešto upišete.</p>';
   else {
@@ -211,10 +217,10 @@ function profile(a) {
 }
 function settings() {
   const pts = (it) => { const x = it.opts.filter((o) => !o.rest).map((o) => o.xp), lo = Math.min(...x), hi = Math.max(...x); return (lo < hi ? lo + ' do ' : '') + hi; };
-  const most = (l) => l.reduce((n, it) => n + Math.max(...it.opts.map((o) => o.xp)), 0), top = most(CORE) + R.CHEST, all = top + most(BONUS);
+  const all = most(CORE) + R.CHEST + most(BONUS) + most(SUPP) + R.SUPP;
   const tab2 = (h, rows, foot) => '<section class="pan"><h2>' + h + '</h2><table class="pts">' + rows.map((r) => '<tr' + (r[2] ? ' class="uk"' : '') + '><td>' + r[0] + '</td><td>' + r[1] + '</td></tr>').join('') + '</table><small>' + foot + '</small></section>';
-  html($('#set'), tab2('Bodovi za dan', [...CORE.map((x) => [x.name, pts(x)]), ['Dan odmora umesto treninga', CORE.at(-1).opts.find((o) => o.rest).xp], ['Svih 5 mišića: kovčeg', '+' + R.CHEST], ...BONUS.map((x) => [x.name, pts(x)]), ['Najviše u jednom danu', all, 1]], 'Prvih 5 stavki diže mišiće, ostalo je bonus. San diže mišiće samo ako je 7 ili 8 sati. Dan odmora važi do ' + R.REST_MAX + ' puta nedeljno.') +
-    '<section class="pan"><h2>Koliko je dovoljno</h2><table class="pts"><tr><td>Dan ulazi u niz</td><td>' + R.STREAK_MIN + '</td></tr><tr><td>Dobar dan</td><td>120</td></tr><tr><td>Obično dosta za pobedu</td><td>150+</td></tr></table><small>Svaki sledeći dan u nizu nosi +' + R.STREAK_STEP + ' XP više, do +' + R.STREAK_CAP + ' dnevno. Niz ne ulazi u duel.</small></section>' +
+  html($('#set'), tab2('Bodovi za dan', [...CORE.map((x) => [x.name, pts(x)]), ['Dan odmora umesto treninga', CORE.at(-1).opts.find((o) => o.rest).xp], ['Svih 5 mišića: kovčeg', '+' + R.CHEST], ...BONUS.map((x) => [x.name, pts(x)]), ['Suplementi, svaki od ' + SUPP.length, pts(SUPP[0])], ['Svih ' + SUPP.length + ' suplemenata', '+' + R.SUPP], ['Najviše u jednom danu', all, 1]], 'Prvih 5 stavki diže mišiće, ostalo je bonus. San diže mišiće samo ako je 7 ili 8 sati. Dan odmora važi do ' + R.REST_MAX + ' puta nedeljno.') +
+    '<section class="pan"><h2>Koliko je dovoljno</h2><table class="pts"><tr><td>Dan ulazi u niz</td><td>' + R.STREAK_MIN + '</td></tr><tr><td>Dobar dan</td><td>130</td></tr><tr><td>Obično dosta za pobedu</td><td>160+</td></tr></table><small>Svaki sledeći dan u nizu nosi +' + R.STREAK_STEP + ' XP više, do +' + R.STREAK_CAP + ' dnevno. Niz ne ulazi u duel.</small></section>' +
     tab2('Nagrade', [['Dobijen duel', '+' + R.WIN], ['Šampion nedelje', '+' + R.CHAMP], ['Šampion meseca', '+' + R.MONTH], [R.TRAIN_GOAL + ' treninga u nedelji', '+' + R.TRAIN_XP]], 'Duel u ' + DUEL + ' dobija ko tog dana ima više XP. Ako je isto, nerešeno je. Nedelju i mesec dobija ko ima više dobijenih duela, a ako je isto, ko ima više XP. Sav XP diže nivo, a nivo i rang se nikad ne gube. Dark Side menja samo izgled.') +
     '<section class="pan"><button class="btn" id="out">Odjavi se sa ovog telefona</button></section>');
 }
@@ -243,7 +249,7 @@ $('#rows').onclick = $('#t-all').onclick = (e) => {
   const is = V.me.today;
   const gain = is.own - was.own, lv = later ? ' ' + later : '';
   later = '';
-  if (gain > 0) say(is.chest && !was.chest ? '+' + gain + ' XP. Mišići 5/5, kovčeg je otvoren!' : '+' + gain + ' XP' + (is.ups > was.ups ? '. Mišići ' + is.ups + '/5' : '') + (navigator.onLine ? '' : '. Šalje se čim bude interneta.') + (lv ? (is.chest && !was.chest ? '' : '.') + lv : ''));
+  if (gain > 0) say(is.chest && !was.chest ? '+' + gain + ' XP. Mišići 5/5, kovčeg je otvoren!' : '+' + gain + ' XP' + (is.ups > was.ups ? '. Mišići ' + is.ups + '/5' : is.supp > was.supp ? '. Suplementi ' + is.supp + '/' + SUPP.length : '') + (navigator.onLine ? '' : '. Šalje se čim bude interneta.') + (lv ? (is.chest && !was.chest ? '' : '.') + lv : ''));
   flush();
 };
 $('#duel').onclick = (e) => { const b = e.target.closest('[data-fight]'); if (b) { otv = b.dataset.fight; save('fajt', otv); save('kraj', ''); pause = 4000; render(); pause = 0; if (!$('#fin').hidden) scrollTo(0, 0); } };

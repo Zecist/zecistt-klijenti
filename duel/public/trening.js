@@ -1,4 +1,4 @@
-// verzija-13
+// verzija-14
 // Pravila za program treninga. Koriste ih i server i telefon.
 
 // Početni program. Svako svoj može da menja. Vežba: [ime, broj serija, ponavljanja].

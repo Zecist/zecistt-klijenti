@@ -1,6 +1,6 @@
 # Kumašin Rivalry
 
-Igra za dvojicu. Mišići rastu 5 puta dnevno (san, doručak, ručak, večera, trening), ostalo je bonus XP. Duel se igra svake večeri u 23:30, a pobede se sabiraju po nedelji i mesecu. XP diže nivo i rang zauvek.
+Igra za dvojicu. Mišići rastu 5 puta dnevno (san, doručak, ručak, večera, trening), ostalo je bonus XP, a 5 obaveznih suplemenata ima svoj odeljak (`SUPP`). Duel se igra svake večeri u 23:30, a pobede se sabiraju po nedelji i mesecu. XP diže nivo i rang zauvek.
 
 - `public/game.js` su sva pravila: stavke, XP, nivoi, niz, nedeljni duel, dostignuća. Koriste ih i server i telefoni.
 - `public/app.js` je ekran. Likovi su statične slike `public/art/lik-<igrač>-<broj>.webp`, a `SLIKE` u `app.js` kaže koliko ih ima po igraču. Slike nisu u projektu jer je javan: pre objave se skinu sa žive adrese.

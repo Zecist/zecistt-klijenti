@@ -1,4 +1,4 @@
-// verzija-13
+// verzija-14
 // Ekran "Program treninga". Nacrt treninga se pamti na telefonu posle svakog unosa.
 import { PLAN, MAX, key, progress, summary } from './trening.js';
 import { today } from './game.js';
