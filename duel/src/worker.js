@@ -1,5 +1,6 @@
 import { sendPush, vapidPublic, pushHostOk } from './push.js';
 import { ALL_BITS, CORE, dayBase, today, num, clock, lastClosed, DUEL } from '../public/game.js';
+import { PLAN, cleanPlan, cleanLog, summary } from '../public/trening.js';
 
 const SAFE = { 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'X-Robots-Tag': 'noindex' };
 const json = (o, status = 200) => Response.json(o, { status, headers: { ...SAFE, 'Cache-Control': 'no-store' } });
@@ -13,7 +14,7 @@ async function whoIs(req, env) {
   if (!CODE.test(code)) return null;
   const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(code.replace('-', '')));
   const hash = [...new Uint8Array(h)].map((b) => b.toString(16).padStart(2, '0')).join('');
-  return env.DB.prepare('SELECT id, name, dark FROM players WHERE code_hash = ?').bind(hash).first();
+  return env.DB.prepare('SELECT id, name, dark, sifra, plan FROM players WHERE code_hash = ?').bind(hash).first();
 }
 
 async function state(env, me) {
@@ -78,14 +79,49 @@ async function subscribe(env, ctx, origin, me, b) {
   return json(await state(env, me));
 }
 
+// Program treninga. Kilaže vidi samo vlasnik, protivnik dobija samo zbir.
+async function gym(env, me) {
+  const { results } = await env.DB.prepare('SELECT player, day, name, data FROM gym ORDER BY day').all();
+  const of = (id) => results.filter((r) => r.player === id).map((r) => ({ day: r.day, n: r.name, x: JSON.parse(r.data) }));
+  return { plan: me.plan ? JSON.parse(me.plan) : PLAN, logs: of(me.id), foe: summary(of(3 - me.id), today()) };
+}
+async function saveGym(env, me, b) {
+  const x = cleanLog(b.x), name = String(b.n || '').trim().slice(0, 32), now = num(today());
+  if (!/^\d{4}-\d\d-\d\d$/.test(b.day) || !(num(b.day) <= now && num(b.day) > now - 400) || !x || !name) return json({ error: 'Trening nije dobro upisan.' }, 422);
+  await env.DB.prepare('INSERT INTO gym (player, day, name, data) VALUES (?, ?, ?, ?) ON CONFLICT DO UPDATE SET name = excluded.name, data = excluded.data').bind(me.id, b.day, name, JSON.stringify(x)).run();
+  return json(await gym(env, me));
+}
+async function savePlan(env, me, b) {
+  const plan = cleanPlan(b.plan);
+  if (!plan) return json({ error: 'Program nije dobro upisan.' }, 422);
+  me.plan = JSON.stringify(plan);
+  await env.DB.prepare('UPDATE players SET plan = ? WHERE id = ?').bind(me.plan, me.id).run();
+  return json(await gym(env, me));
+}
+
+// Šifra iz fore: traži se samo prvi put i posle se briše. Pravi ključ je i dalje kod iz linka.
+const CYR = { а: 'a', б: 'b', в: 'v', г: 'g', д: 'd', ђ: 'dj', е: 'e', ж: 'z', з: 'z', и: 'i', ј: 'j', к: 'k', л: 'l', љ: 'lj', м: 'm', н: 'n', њ: 'nj', о: 'o', п: 'p', р: 'r', с: 's', т: 't', ћ: 'c', у: 'u', ф: 'f', х: 'h', ц: 'c', ч: 'c', џ: 'dz', ш: 's' };
+const plain = (s) => String(s || '').slice(0, 80).toLowerCase().replace(/[а-џ]/g, (c) => CYR[c] || c).normalize('NFD').replace(/[^a-z]/g, '');
+async function password(env, ctx, origin, me, b) {
+  if (plain(b.t) !== me.sifra) return json({ error: 'Nije to. Dobro razmisli ko je bolji.' }, 422);
+  const r = await env.DB.prepare('UPDATE players SET sifra = NULL WHERE id = ? AND sifra IS NOT NULL').bind(me.id).run();
+  if (r.meta.changes) ctx.waitUntil(notify(env, origin, 3 - me.id, { title: me.name + ' je u ringu 🥊', body: 'Ukucao je šifru i priznao ko je bolji.' }));
+  return json(await state(env, me));
+}
+
 async function api(req, env, ctx, url) {
   const me = await whoIs(req, env);
   if (!me) return json({ error: 'Kod nije ispravan.' }, 401);
   const path = url.pathname.slice(5);
+  if (me.sifra && path !== 'sifra') return json({ error: 'Prvo ukucaj šifru.' }, 403);
   if (req.method === 'GET' && path === 'state') return json(await state(env, me));
+  if (req.method === 'GET' && path === 'gym') return json(await gym(env, me));
   if (req.method !== 'POST') return json({ error: 'Ne postoji.' }, 404);
-  if (Number(req.headers.get('Content-Length') || 0) > 4096) return json({ error: 'Preveliko.' }, 413);
+  if (Number(req.headers.get('Content-Length') || 0) > 8192) return json({ error: 'Preveliko.' }, 413);
   const b = (await req.json().catch(() => null)) || {};
+  if (path === 'sifra') return me.sifra ? password(env, ctx, url.origin, me, b) : json(await state(env, me));
+  if (path === 'gym') return saveGym(env, me, b);
+  if (path === 'plan') return savePlan(env, me, b);
   if (path === 'check') return check(env, ctx, url.origin, me, b);
   if (path === 'name') return rename(env, me, b);
   if (path === 'dark') return darkSide(env, ctx, url.origin, me, b);

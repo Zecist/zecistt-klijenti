@@ -4,6 +4,8 @@ Igra za dvojicu. Mišići rastu 5 puta dnevno (san, doručak, ručak, večera, t
 
 - `public/game.js` su sva pravila: stavke, XP, nivoi, niz, nedeljni duel, dostignuća. Koriste ih i server i telefoni.
 - `public/app.js` je ekran. Likovi su statične slike `public/art/lik-<igrač>-<broj>.webp`, a `SLIKE` u `app.js` kaže koliko ih ima po igraču. Slike nisu u projektu jer je javan: pre objave se skinu sa žive adrese.
+- `public/trening.js` su pravila za program treninga i skalu Snaga, `public/gym.js` je njegov ekran. Kilaže vidi samo vlasnik, a protivnik dobija samo zbir (`/api/gym`).
+- `players.sifra` je šifra iz fore koju igrač ukuca samo prvi put. Posle toga je prazna.
 - U 23:30 (Beograd) dan se zaključuje, otključava se duel i stiže notifikacija (raspored u `wrangler.jsonc`).
 - `src/worker.js` je server, `src/push.js` šalje notifikacije. Baza je u `schema.sql`.
 - Radi na Cloudflare Workers i D1, u besplatnom paketu. Adresa: https://kum-duel.zecistt.workers.dev

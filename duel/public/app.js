@@ -1,5 +1,6 @@
-// verzija-12
+// verzija-13
 import { CORE, BONUS, R, ACH, today, num, mask, picked, score, levelAt, str, lastClosed, DUEL, RANKS, rankOf } from './game.js';
+import { makeGym } from './gym.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"]/g, (x) => '&#' + x.charCodeAt(0) + ';');
@@ -39,7 +40,7 @@ async function flush() {
   try {
     while (Q.length) {
       try { const s = await api('check', Q[0]); Q.shift(); save('red', Q); take(s); } catch (e) {
-        if (e.status === 401) { gate(e.message); return; }
+        if (e.status === 401 || e.status === 403) { gate(e.message, e.status); return; }
         if (!(e.status >= 400 && e.status < 500) || e.status === 429) return;
         Q.shift(); save('red', Q); say(e.message);
       }
@@ -48,9 +49,10 @@ async function flush() {
 }
 async function sync() {
   if (!code) return;
+  if (S) gym.flush();
   if (S && S.day !== today()) { S.day = today(); render(); }
   if (Q.length) return flush();
-  try { const s = await api('state'); if (!Q.length) take(s); } catch (e) { if (e.status === 401 || !S) gate(e.message); }
+  try { const s = await api('state'); if (!Q.length) take(s); } catch (e) { if (e.status === 401 || e.status === 403 || !S) gate(e.message, e.status); }
 }
 
 /* ---------- prikaz ---------- */
@@ -92,7 +94,7 @@ function render() {
   if (!$('#gate').hidden) { $('#gate').hidden = true; $('#msg').hidden = true; }
   $('#app').hidden = false; document.body.classList.toggle('flip', S.me === 2);
   document.querySelectorAll('.tab').forEach((x) => { x.hidden = x.id !== 't-' + tab; });
-  document.querySelectorAll('nav button').forEach((x) => (x.dataset.tab === tab ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current')));
+  document.querySelectorAll('nav button').forEach((x) => (x.dataset.tab === (tab === 'gym' ? 'all' : tab) ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current')));
   $('#top').hidden = tab === 'home';
   S.players.forEach((q, i) => { // Željko je uvek levo, kao na slici
     const p = V.players[i], c = '.p' + p.id, el = $('.who' + c), n = $('b', el), im = $('#man' + p.id), src = pic(p.id, p.today.ups, q.dark);
@@ -104,6 +106,7 @@ function render() {
     $('.xp' + c).textContent = fmt(p.xp) + ' XP';
   });
   home(a, shut);
+  $('#gymnext').textContent = gym.next();
   finale(closed);
   duelBox(closed);
   document.body.classList.toggle('shut', shut);
@@ -227,7 +230,7 @@ function tip() {
 }
 
 /* ---------- klikovi ---------- */
-$('#app').onclick = (e) => { const b = e.target.closest('[data-tab]'); if (b) { tab = b.dataset.tab; render(); scrollTo(0, 0); } };
+$('#app').onclick = (e) => { const b = e.target.closest('[data-tab]'); if (b) { tab = b.dataset.tab; render(); if (tab === 'gym') gym.open(); scrollTo(0, 0); } };
 $('#rows').onclick = $('#t-all').onclick = (e) => {
   const el = e.target.closest('[data-bit],[data-open]'); if (!el || el.disabled) return;
   if (S.day !== today()) return sync();
@@ -268,15 +271,29 @@ $('#pushon').onclick = async () => {
   b.disabled = false;
 };
 
+// Upisan trening u programu štiklira i dnevni izazov "Trening".
+const gym = makeGym({ $, esc, html, load, save, say, dlg, api, names: () => [V.me.name, V.foe.name], trained(day) {
+  const it = by('trening'), o = it.opts[0], was = picked(it, V.me.done);
+  if (day !== today() || day !== S.day || was === o) return '';
+  if (num(day) <= lastClosed()) return 'Dan je zaključen u ' + DUEL + ', pa XP za trening više ne ide.';
+  const q = { day, on: 1 << o.bit, off: mask(it) & ~(1 << o.bit) };
+  Q.push(q); save('red', Q); put(q); render(); later = ''; flush();
+  return 'Dnevni izazov Trening je štikliran: +' + (o.xp - (was?.xp || 0)) + ' XP.';
+} });
+
 /* ---------- ulaz ---------- */
-function gate(why) { S = null; $('#app').hidden = true; $('#gate').hidden = false; $('#code').value = code; if (why) say(why); }
+function gate(why, st) {
+  const fora = st === 403; // šifra iz fore, traži se samo prvi put
+  $('#fora').hidden = !fora; $('#login').hidden = fora; if (fora) why = '';
+  S = null; $('#app').hidden = true; $('#gate').hidden = false; $('#code').value = code; if (why) say(why); }
 async function enter(c) {
   c = c.toUpperCase().replace(/[^A-Z0-9]/g, ''); code = c.slice(0, 4) + '-' + c.slice(4);
   const s = await api('state');
-  if (load('kod', '') !== code) { Q = []; save('red', Q); }
+  if (load('kod', '') !== code) { Q = []; save('red', Q); gym.reset(); }
   save('kod', code); take(s);
 }
-$('#login').onsubmit = (e) => { e.preventDefault(); enter($('#code').value).catch((x) => say(x.message)); };
+$('#fora').onsubmit = (e) => { e.preventDefault(); api('sifra', { t: $('#sifra').value }).then((s) => { save('kod', code); take(s); say('Znali smo. Dobro došao u ring!'); }, (x) => say(x.message)); };
+$('#login').onsubmit = (e) => { e.preventDefault(); enter($('#code').value).catch((x) => (x.status === 403 ? gate('', 403) : say(x.message))); };
 
 let reg = null;
 if ('serviceWorker' in navigator) {
@@ -286,7 +303,7 @@ if ('serviceWorker' in navigator) {
 }
 const link = new URLSearchParams(location.search).get('k'), had = load('kod', '');
 Q = load('red', []);
-if (link && link.toUpperCase().replace('-', '') !== had.replace('-', '')) enter(link).catch((x) => { code = link; gate(x.message); });
+if (link && link.toUpperCase().replace('-', '') !== had.replace('-', '')) enter(link).catch((x) => { code = link; gate(x.message, x.status); });
 else if (had) {
   code = had; const s = load('stanje', null);
   if (s?.rows && s.players[0].name) { S = s; Q.forEach(put); render(); }

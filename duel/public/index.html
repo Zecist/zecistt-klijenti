@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="sr-Latn" data-v="verzija-12">
+<html lang="sr-Latn" data-v="verzija-13">
 <head>
 <meta charset="utf-8">
 <title>Kumašin Rivalry</title>
@@ -16,6 +16,11 @@
 <div id="gate" hidden>
   <h1><img src="/art/logo.png" alt="Kumašin Rivalry" width="470" height="180"></h1>
   <p>Svaki dan izazovi, svaka nedelja duel. Ulaze samo dvojica.</p>
+  <form id="fora" hidden>
+    <label for="sifra">Da uđeš, ukucaj šifru koju si dobio od kumašina</label>
+    <input id="sifra" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="60" required>
+    <button class="btn">Priznajem</button>
+  </form>
   <form id="login">
     <label for="code">Tvoj kod</label>
     <input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="9" placeholder="XXXX-XXXX" required>
@@ -37,7 +42,7 @@
         <div class="xp p1"></div><div class="xp p2"></div>
       </div>
       <section class="pan" id="champ" hidden></section>
-      <section class="frame"><h2>Dnevni izazovi</h2><div id="rows"></div></section>
+      <section class="frame"><h2>Dnevni izazovi</h2><div id="rows"></div><button class="h gymgo" data-tab="gym"><img src="/art/trening.png" alt=""><span>Program treninga<small id="gymnext"></small></span><i class="pill">Otvori</i></button></section>
       <div id="duel" aria-live="polite"></div>
     </div>
     <div class="tab" id="t-rank" hidden></div>
@@ -46,6 +51,7 @@
       <section class="pan"><h2>Bonus XP</h2><div class="list" id="bonus"></div></section>
       <section class="pan"><div id="chest"></div><div class="sum" id="sum"></div></section>
     </div>
+    <div class="tab" id="t-gym" hidden></div>
     <div class="tab" id="t-ach" hidden></div>
     <div class="tab" id="t-prof" hidden></div>
     <div class="tab" id="t-set" hidden>
