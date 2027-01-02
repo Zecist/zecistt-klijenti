@@ -1,6 +1,10 @@
-// verzija-14
+// verzija-15
 import { CORE, BONUS, SUPP, R, ACH, today, num, mask, picked, score, levelAt, str, lastClosed, DUEL, RANKS, rankOf } from './game.js';
 import { makeGym } from './gym.js';
+import { makeMere } from './mere.js';
+
+// Program treninga je za sada sklonjen sa ekrana. Sve radi i upisi su sačuvani: true ga vraća na početnu.
+const PROGRAM = false;
 
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"]/g, (x) => '&#' + x.charCodeAt(0) + ';');
@@ -52,7 +56,7 @@ async function flush() {
 }
 async function sync() {
   if (!code) return;
-  if (S) gym.flush();
+  if (S) { gym.flush(); mere.flush(); }
   if (S && S.day !== today()) { S.day = today(); render(); }
   if (Q.length) return flush();
   try { const s = await api('state'); if (!Q.length) take(s); } catch (e) { if (e.status === 401 || e.status === 403 || !S) gate(e.message, e.status); }
@@ -109,7 +113,7 @@ function render() {
     $('.xp' + c).textContent = fmt(p.xp) + ' XP';
   });
   home(a, shut);
-  $('#gymnext').textContent = gym.next();
+  $('.gymgo').hidden = !PROGRAM; $('#gymnext').textContent = gym.next();
   finale(closed);
   duelBox(closed);
   document.body.classList.toggle('shut', shut);
@@ -236,7 +240,7 @@ function tip() {
 }
 
 /* ---------- klikovi ---------- */
-$('#app').onclick = (e) => { const b = e.target.closest('[data-tab]'); if (b) { tab = b.dataset.tab; render(); if (tab === 'gym') gym.open(); scrollTo(0, 0); } };
+$('#app').onclick = (e) => { const b = e.target.closest('[data-tab]'); if (b) { tab = b.dataset.tab; render(); if (tab === 'gym') gym.open(); if (tab === 'mere') mere.open(); scrollTo(0, 0); } };
 $('#rows').onclick = $('#t-all').onclick = (e) => {
   const el = e.target.closest('[data-bit],[data-open]'); if (!el || el.disabled) return;
   if (S.day !== today()) return sync();
@@ -287,6 +291,8 @@ const gym = makeGym({ $, esc, html, load, save, say, dlg, api, names: () => [V.m
   return 'Dnevni izazov Trening je štikliran: +' + (o.xp - (was?.xp || 0)) + ' XP.';
 } });
 
+const mere = makeMere({ $, esc, html, load, save, say, api });
+
 /* ---------- ulaz ---------- */
 function gate(why, st) {
   const fora = st === 403; // šifra iz fore, traži se samo prvi put
@@ -295,7 +301,7 @@ function gate(why, st) {
 async function enter(c) {
   c = c.toUpperCase().replace(/[^A-Z0-9]/g, ''); code = c.slice(0, 4) + '-' + c.slice(4);
   const s = await api('state');
-  if (load('kod', '') !== code) { Q = []; save('red', Q); gym.reset(); }
+  if (load('kod', '') !== code) { Q = []; save('red', Q); gym.reset(); mere.reset(); }
   save('kod', code); take(s);
 }
 $('#fora').onsubmit = (e) => { e.preventDefault(); api('sifra', { t: $('#sifra').value }).then((s) => { save('kod', code); take(s); say('Znali smo. Dobro došao u ring!'); }, (x) => say(x.message)); };

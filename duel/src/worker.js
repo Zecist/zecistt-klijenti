@@ -1,6 +1,7 @@
 import { sendPush, vapidPublic, pushHostOk } from './push.js';
 import { ALL_BITS, CORE, dayBase, today, num, clock, lastClosed, DUEL } from '../public/game.js';
 import { PLAN, cleanPlan, cleanLog, summary } from '../public/trening.js';
+import { cleanMere } from '../public/mere.js';
 
 const SAFE = { 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'X-Robots-Tag': 'noindex' };
 const json = (o, status = 200) => Response.json(o, { status, headers: { ...SAFE, 'Cache-Control': 'no-store' } });
@@ -99,6 +100,19 @@ async function savePlan(env, me, b) {
   return json(await gym(env, me));
 }
 
+// Telesne mere dobija samo vlasnik.
+async function mere(env, me) {
+  const { results } = await env.DB.prepare('SELECT day, data FROM mere WHERE player = ? ORDER BY day').bind(me.id).all();
+  return { logs: results.map((r) => [r.day, JSON.parse(r.data)]) };
+}
+async function saveMere(env, me, b) {
+  const v = cleanMere(b.v), now = num(today());
+  if (!/^\d{4}-\d\d-\d\d$/.test(b.day) || !(num(b.day) <= now && num(b.day) > now - 400) || !v) return json({ error: 'Mere nisu dobro upisane.' }, 422);
+  await (Object.keys(v).length ? env.DB.prepare('INSERT INTO mere (player, day, data) VALUES (?, ?, ?) ON CONFLICT DO UPDATE SET data = excluded.data').bind(me.id, b.day, JSON.stringify(v))
+    : env.DB.prepare('DELETE FROM mere WHERE player = ? AND day = ?').bind(me.id, b.day)).run();
+  return json(await mere(env, me));
+}
+
 // Šifra iz fore: traži se samo prvi put i posle se briše. Pravi ključ je i dalje kod iz linka.
 const CYR = { а: 'a', б: 'b', в: 'v', г: 'g', д: 'd', ђ: 'dj', е: 'e', ж: 'z', з: 'z', и: 'i', ј: 'j', к: 'k', л: 'l', љ: 'lj', м: 'm', н: 'n', њ: 'nj', о: 'o', п: 'p', р: 'r', с: 's', т: 't', ћ: 'c', у: 'u', ф: 'f', х: 'h', ц: 'c', ч: 'c', џ: 'dz', ш: 's' };
 const plain = (s) => String(s || '').slice(0, 80).toLowerCase().replace(/[а-џ]/g, (c) => CYR[c] || c).normalize('NFD').replace(/[^a-z]/g, '');
@@ -116,11 +130,13 @@ async function api(req, env, ctx, url) {
   if (me.sifra && path !== 'sifra') return json({ error: 'Prvo ukucaj šifru.' }, 403);
   if (req.method === 'GET' && path === 'state') return json(await state(env, me));
   if (req.method === 'GET' && path === 'gym') return json(await gym(env, me));
+  if (req.method === 'GET' && path === 'mere') return json(await mere(env, me));
   if (req.method !== 'POST') return json({ error: 'Ne postoji.' }, 404);
   if (Number(req.headers.get('Content-Length') || 0) > 8192) return json({ error: 'Preveliko.' }, 413);
   const b = (await req.json().catch(() => null)) || {};
   if (path === 'sifra') return me.sifra ? password(env, ctx, url.origin, me, b) : json(await state(env, me));
   if (path === 'gym') return saveGym(env, me, b);
+  if (path === 'mere') return saveMere(env, me, b);
   if (path === 'plan') return savePlan(env, me, b);
   if (path === 'check') return check(env, ctx, url.origin, me, b);
   if (path === 'name') return rename(env, me, b);
